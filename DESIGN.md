@@ -21,5 +21,5 @@ Cotton #F7F5F0, sindoor #C3161C, mist #CFE3E5, turmeric #F2B01E, peacock #0B5966
 - [ ] New DESIGN.md exact section 4 and section 9 unavailable, so cannot claim exact compliance.
 - [ ] External GitHub repository not supplied; only the Site's managed Git source can be committed and deployed.
 
-## V7 refinement — hands of sindoor
-The client replaced the anonymous black-stone bust with two folded namaste hands formed entirely from red sindoor. A deterministic granular arrival field grows the textured raised hands from wrists to fingertips as the previous yantra grains move through the continuous camera space. A physical cotton wipe continues into the unchanged genuine portrait. Artwork is a generated powder-material image with alpha mask and procedural reversible construction, not an actual physical 3D mesh. No face or body is shown in this scene.
+## V8 refinement — sindoor namaste line drawing
+The client replaced the solid powder hands with an open, fine sindoor outline based on the supplied symmetrical namaste reference, including graceful traditional bangle bands. The linework is original procedural powder artwork, drawn with symmetrical contour paths and bracelet motifs. A deterministic progressive mask and indexed grains draw only its red contour and ornament strokes; cotton remains exposed inside each hand. The camera and authentic Priyanka pallu reveal remain unchanged. This is an animated textured plane, not physical 3D powder simulation.

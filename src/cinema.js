@@ -16,6 +16,45 @@ function wordMask(){let c=canvas(900,450),g=c.getContext('2d');g.fillStyle='#000
 function yantraMask(){let c=canvas(800,800),g=c.getContext('2d');g.translate(400,400);g.scale(2.35,2.35);g.strokeStyle='#000';g.fillStyle='#000';g.lineWidth=3.5;g.lineJoin='round';g.lineCap='round';let path=new Path2D('M-23,-135 H-135 V-23 H-150 V23 H-135 V135 H-23 V150 H23 V135 H135 V23 H150 V-23 H135 V-135 H23 V-150 H-23 Z');g.stroke(path);
  for(let i=0;i<8;i++){g.save();g.rotate(i*Math.PI/4);g.beginPath();g.moveTo(-26,-72);g.quadraticCurveTo(-39,-98,0,-122);g.quadraticCurveTo(39,-98,26,-72);g.stroke();g.restore()}
  g.beginPath();g.arc(0,0,77,0,2*Math.PI);g.stroke();for(let i=0;i<5;i++){let s=1-i*.16;g.beginPath();g.moveTo(-65*s,-39*s);g.lineTo(65*s,-39*s);g.lineTo(0,74*s);g.closePath();g.stroke()}g.beginPath();g.arc(0,0,3.5,0,Math.PI*2);g.fill();return c}
+// Original, symmetric namaste linework: no filled hand silhouette. All
+// contour strokes and bracelet ornaments are drawn directly into the powder mask.
+function namasteOutline(){
+ const m=canvas(860,910),g=m.getContext('2d');g.translate(-70,-10);
+ g.strokeStyle='#000';g.fillStyle='#000';g.lineJoin='round';g.lineCap='round';
+ const path=(d,w=7)=>{g.lineWidth=w;g.stroke(new Path2D(d))};
+ const side=()=>{
+  // Fingertips, outer palm, and the curved edge just above each wrist.
+  path('M500 61 C488 39 478 53 473 76 C466 111 457 146 449 177 C432 239 412 301 393 365 C379 417 370 470 360 520 C353 558 341 579 311 598',8);
+  path('M500 551 C500 588 483 609 461 622 Q441 632 422 632 C419 651 418 670 415 682',8);
+  // Fine lines between the fingers and delicate nail contours.
+  path('M485 60 C482 90 474 120 470 148 Q460 184 454 211',4.5);
+  path('M495 98 Q488 134 486 168 C481 216 460 280 443 326 C431 362 423 389 416 425',4.8);
+  path('M478 76 Q475 91 477 104 Q488 105 494 89',4.1);
+  path('M466 137 Q460 162 458 182 Q470 180 478 163',4.2);
+  path('M478 213 Q465 230 463 251 Q478 248 484 232',4.0);
+  path('M457 277 Q446 297 444 315',3.9);
+  path('M500 283 Q490 290 483 293 M500 391 Q489 399 482 400',4.0);
+  path('M414 425 Q411 445 406 456',3.8);
+  // The bands follow the diagonal wrists, with curved cross sections.
+  const C={x:363,y:640},D={x:-.62,y:.78},N={x:.78,y:.62};
+  const cross=(t,u)=>({x:C.x+D.x*t+N.x*u*(67+.10*t),y:C.y+D.y*t+N.y*u*(67+.10*t)});
+  const band=(t,w=5.4,bow=19)=>{let a=cross(t,-1),b=cross(t,1),c=cross(t+bow,0);g.lineWidth=w;g.beginPath();g.moveTo(a.x,a.y);g.quadraticCurveTo(c.x,c.y,b.x,b.y);g.stroke()};
+  const a=cross(0,-1),b=cross(0,1),ae=cross(211,-1),be=cross(211,1),bend=cross(234,0);
+  g.lineWidth=7.5;g.beginPath();g.moveTo(a.x,a.y);g.quadraticCurveTo(260,660,ae.x,ae.y);g.quadraticCurveTo(bend.x,bend.y,be.x,be.y);g.quadraticCurveTo(360,755,b.x,b.y);g.stroke();
+  // Intricate but airy bangles: bead trim, scalloped band, double plain bands.
+  for(let t of [0,9,25,33,47,78,85,92,118,126,147,157,166,186,194,204,211])band(t,t===0||t===211?6.5:4.0);
+  const bead=(t,count,r)=>{for(let j=0;j<count;j++){let u=-.84+1.68*j/(count-1),q=cross(t+9*(1-u*u),u);g.beginPath();g.arc(q.x,q.y,r,0,Math.PI*2);g.fill()}};
+  bead(17,13,2.6);bead(138,15,2.5);
+  for(let j=0;j<8;j++){let u=-.90+j*.225,v=u+.225,x=cross(53+8*(1-u*u),u),z=cross(53+8*(1-v*v),v),q=cross(79+8*(1-Math.pow((u+v)/2,2)),(u+v)/2);g.lineWidth=3.6;g.beginPath();g.moveTo(x.x,x.y);g.quadraticCurveTo(q.x,q.y,z.x,z.y);g.stroke()}
+  for(let j=0;j<9;j++){let u=-.86+j*.215,q=cross(104+8*(1-u*u),u);g.lineWidth=3.3;g.beginPath();g.ellipse(q.x,q.y,5.2,8.0,-.68,0,Math.PI*2);g.stroke()}
+ };
+ side();g.save();g.translate(1000,0);g.scale(-1,1);side();g.restore();
+ path('M500 61 L500 551',7.5);
+ const tex=powder(m),out=tex.c,oc=out.getContext('2d'),raw=g.getImageData(0,0,m.width,m.height);
+ // A few fine grains at the edge, not scattered or filled across the palms.
+ oc.fillStyle='#b21d24';for(let i=0;i<6500;i++){let a=tex.pts[Math.floor(rng(i,51)*tex.pts.length)],x=Math.round(a[0]*m.width+(rng(i,52)-.5)*16),y=Math.round(a[1]*m.height+(rng(i,53)-.5)*16);if(x<0||x>=m.width||y<0||y>=m.height||raw.data[(y*m.width+x)*4+3]>25)continue;oc.globalAlpha=.17+.30*rng(i,54);let r=.35+.65*rng(i,55);oc.beginPath();oc.arc(x,y,r,0,Math.PI*2);oc.fill()}oc.globalAlpha=1;
+ return out;
+}
 function portraitPhoto(photo){const w=600,h=630,real=canvas(w,h);real.getContext('2d').drawImage(photo,0,0,w,w*photo.height/photo.width);return real}
 // A granular, reversible arrival field: the wrists settle first, and the tips last.
 function handArrival(u,v){
@@ -24,10 +63,10 @@ function handArrival(u,v){
  return .224+.057*(.70*(1-v)+.17*wave+.13*grain);
 }
 function prepareHands(image){
- const w=640,h=Math.round(w*image.height/image.width),source=canvas(w,h),g=source.getContext('2d');
+ const w=1000,h=Math.round(w*image.height/image.width),source=canvas(w,h),g=source.getContext('2d');
  g.drawImage(image,0,0,w,h);const raw=g.getImageData(0,0,w,h),pts=[];
  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(raw.data[(y*w+x)*4+3]>150)pts.push([x/w,y/h]);
- const mw=200,mh=Math.round(mw*h/w),mask=canvas(mw,mh),m=mask.getContext('2d'),data=m.createImageData(mw,mh);
+ const mw=300,mh=Math.round(mw*h/w),mask=canvas(mw,mh),m=mask.getContext('2d'),data=m.createImageData(mw,mh);
  const out=canvas(w,h),oc=out.getContext('2d'),arrival=new Float32Array(mw*mh);let prev=-1;
  for(let y=0,i=0;y<mh;y++)for(let x=0;x<mw;x++,i++)arrival[i]=handArrival(x/mw,y/mh);
  function material(t){
@@ -42,7 +81,7 @@ function prepareHands(image){
 function jarMask(img){let c=canvas(img.width,img.height),g=c.getContext('2d');let p=[[.06,.05],[.15,.02],[.40,0],[.69,0],[.88,.02],[.94,.06],[.94,.31],[.98,.38],[1,.47],[.99,.84],[.93,.91],[.82,.96],[.54,.99],[.25,.96],[.08,.9],[.02,.81],[0,.48],[.02,.37],[.06,.31]];g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x*c.width,y*c.height):g.moveTo(x*c.width,y*c.height));g.closePath();g.clip();g.drawImage(img,0,0);return c}
 export async function createCinema(mount){
  await document.fonts.ready;await document.fonts.load('100px Jaini','शक्ति').catch(()=>{});
- const [photo,jar,handsImage]=await Promise.all([load('/assets/priyanka.webp'),load('/assets/kamakhya.webp'),load('/assets/sindoor-namaste.webp')]);
+ const [photo,jar]=await Promise.all([load('/assets/priyanka.webp'),load('/assets/kamakhya.webp')]);const handsImage=namasteOutline();
  const cotton=textile(900,700),red=textile(1000,750,true),portrait=portraitPhoto(photo),word=powder(wordMask()),yantra=powder(yantraMask()),hands=prepareHands(handsImage),jarImage=jarMask(jar);
  const surface=canvas(1,1),ctx=surface.getContext('2d'),camera=new THREE.PerspectiveCamera(43,1,.05,140);mount.append(surface);
  const pv=V();let w=1,h=1,dpr=1,mobile=false,last=-1;
@@ -61,10 +100,10 @@ export async function createCinema(mount){
  function pointAt(obj,center,ww,hh,i){let a=obj.pts[Math.floor(rng(i,2)*obj.pts.length)];return V(center.x+(a[0]-.5)*ww,center.y+(.5-a[1])*hh,center.z+.15)}
  function dust(from,to,pa,pb,wa,ha,wb,hb,f,opacity=1){if(opacity<=0)return;ctx.fillStyle='#b82129';ctx.globalAlpha=opacity*.88;ctx.beginPath();let N=mobile?7000:13000;for(let i=0;i<N;i++){let a=pointAt(from,pa,wa,ha,i),b=pointAt(to,pb,wb,hb,i),q=clamp(f*1.3-rng(i,14)*.3),m=q*q*(3-2*q),arc=Math.sin(m*Math.PI);a.lerp(b,m);a.x+=(rng(i,5)-.5)*1.7*arc;a.y+=(rng(i,6)-.5)*.85*arc;a.z+=.9*arc*rng(i,7);let p=project(a);if(p.z>1||p.x<0||p.x>w||p.y<0||p.y>h)continue;let r=.65+rng(i,13)*.95;ctx.rect(p.x,p.y,r,r)}ctx.fill();ctx.globalAlpha=1}
  // Grains from the previous yantra use stable source and target indices. Their
- // destination is the actual alpha silhouette of the joined powder palms.
+ // destination is the actual alpha strokes of the namaste outline and bangles.
  function handFlow(t,target,ww,hh,yw){
   if(t<.174||t>.29)return;
-  const N=mobile?6500:12000,palette=['#94141b','#c1262a','#dc473d'];
+  const N=mobile?4900:9500,palette=['#94141b','#c1262a','#dc473d'];
   for(let tone=0;tone<3;tone++){
    ctx.fillStyle=palette[tone];ctx.globalAlpha=.76;ctx.beginPath();
    for(let i=tone;i<N;i+=3){
@@ -90,7 +129,7 @@ export async function createCinema(mount){
  let reveal=ease(.335,.385,t), shift= (mobile?7:15)*reveal;const photoPos=P.figure.clone().add(V(0,0,-.04));
  if(t>.205&&t<.50){
   if(reveal>0){plane(portrait,photoPos,fw,fh,{n:2})}
-  if(reveal<1){const panel=P.figure.clone().add(V(shift,0,.07));if(t>.31)plane(cotton,panel,mobile?8:15,14,{n:7,warp:(u,v)=>Math.sin(u*10+v*4)*.09+Math.sin(v*4)*reveal*.55});const formed=hands.material(t);if(formed){const pos=handPos.clone().add(V(shift,0,0));ctx.save();ctx.shadowColor='#8a222536';ctx.shadowBlur=12;ctx.shadowOffsetY=5;ctx.shadowOffsetX=2;plane(formed,pos,hw,hh,{n:2});ctx.restore()}
+  if(reveal<1){const panel=P.figure.clone().add(V(shift,0,.07));if(t>.31)plane(cotton,panel,mobile?8:15,14,{n:7,warp:(u,v)=>Math.sin(u*10+v*4)*.09+Math.sin(v*4)*reveal*.55});const formed=hands.material(t);if(formed){const pos=handPos.clone().add(V(shift,0,0));ctx.save();ctx.shadowColor='#8a222536';ctx.shadowBlur=4;ctx.shadowOffsetY=2;ctx.shadowOffsetX=1;plane(formed,pos,hw,hh,{n:2});ctx.restore()}
    if(reveal>0){let x=panel.x-(mobile?8:15)/2;let pts=Array.from({length:30},(_,i)=>project(V(x,panel.y+7-i*14/29,panel.z+Math.sin(i*4/29)*reveal*.55)));ctx.lineCap='round';for(let [color,width] of [['#bc171d',14],['#ebc277',3]]){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke()}}}
  }
  if(t>=.174&&t<=.29)handFlow(t,handPos,hw,hh,yw);

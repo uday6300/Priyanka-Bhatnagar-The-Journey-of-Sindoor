@@ -1,7 +1,7 @@
 # Light-theme homepage — implementation brief
 This is a working interpretation of the latest chat and supplied LOOK_REFERENCE, not the missing replacement DESIGN.md. The December dark brief is superseded. Factual copy comes from the supplied priyanka.md.
 ## Camera
-A single perspective camera moves through a cotton word, low glide, Kali yantra, powder figure, physical pallu wipe, waist-up authentic portrait, bandhani knots, released threads, powder and authentic Kamakhya photo. Forward and reverse scroll use the same deterministic timeline. Subsequent homepage sections contain shop, consultations, Tantra Talk and booking.
+A single perspective camera moves through a cotton word, low glide, Kali yantra, powder namaste hands, physical pallu wipe, waist-up authentic portrait, bandhani knots, released threads, powder and authentic Kamakhya photo. Forward and reverse scroll use the same deterministic timeline. Subsequent homepage sections contain shop, consultations, Tantra Talk and booking.
 ## Palette and type
 Cotton #F7F5F0, sindoor #C3161C, mist #CFE3E5, turmeric #F2B01E, peacock #0B5966, kajal #1A1112. Locally bundled Jaini and Anek Devanagari.
 ## Acceptance checklist (in place of unavailable new section 9)
@@ -9,7 +9,7 @@ Cotton #F7F5F0, sindoor #C3161C, mist #CFE3E5, turmeric #F2B01E, peacock #0B5966
 - [x] Bright palette, local fonts, no synthetic image of Priyanka, genuine portrait and Kamakhya photo carried over from prior prototype.
 - [x] Perspective camera and scroll-driven reversible timeline; no camera cuts in the pinned film.
 - [x] Eight petals, five down-pointing triangles, central bindu and four gates.
-- [x] Blank face before the cloth wipe, real portrait only revealed as wipe begins.
+- [x] No face or body in the namaste scene; real portrait only revealed as cloth wipe begins.
 - [x] Five responsive knot positions, released threads, powder and jar photo (no 3D container).
 - [x] Real product URLs confirmed in original shop; four later product photos are remotely loaded.
 - [x] Vite production build passes.
@@ -21,5 +21,5 @@ Cotton #F7F5F0, sindoor #C3161C, mist #CFE3E5, turmeric #F2B01E, peacock #0B5966
 - [ ] New DESIGN.md exact section 4 and section 9 unavailable, so cannot claim exact compliance.
 - [ ] External GitHub repository not supplied; only the Site's managed Git source can be committed and deployed.
 
-## V6 refinement — the namaste sculpture
-The client requested that the flat sindoor portrait be replaced by a calm black-stone sculpture of an anonymous adult Indian married woman. The asset is generated artwork of an original sculpture, explicitly not a depiction of Priyanka. Warm light, folded hands, gentle closed eyes and a powder-red forehead bindi express the intended positive spiritual mood. Animated grains from the yantra arrive at the forehead; the cloth sweep then reveals the unchanged authentic Priyanka portrait. The sculpture is a depth-positioned photographic plane, not a fully modelled 3D sculpt. The rest of the homepage and its copy are unchanged.
+## V7 refinement — hands of sindoor
+The client replaced the anonymous black-stone bust with two folded namaste hands formed entirely from red sindoor. A deterministic granular arrival field grows the textured raised hands from wrists to fingertips as the previous yantra grains move through the continuous camera space. A physical cotton wipe continues into the unchanged genuine portrait. Artwork is a generated powder-material image with alpha mask and procedural reversible construction, not an actual physical 3D mesh. No face or body is shown in this scene.

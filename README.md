@@ -1,0 +1,33 @@
+# Priyanka Bhatnagar — The Journey of Sindoor
+
+Private phase-two demo. Scope: offering, Kali yantra, bindi/portrait reveal and Kamakhya Sindoor. No other scenes or backend.
+
+## Start locally
+Install Node.js 20.19+ or 22.12+. In VS Code, open this folder and run:
+```sh
+npm install
+npm run dev
+```
+Open the local URL that Vite prints. For a production build: `npm run build` and `npm run preview`.
+
+## Structure
+- `index.html`: selectable HTML copy, links, and panels.
+- `src/cinema.js`: one Three.js renderer, one shader-driven particle cloud, responsive photo coordinates, SVG sampling, light reveal and procedural jar.
+- `src/main.js`: GSAP ScrollTrigger timeline, desktop Lenis, scene visibility, still/reduced-motion fallback, thali and WhatsApp URLs.
+- `src/style.css`: responsive design, exact kajal/sindoor/kora palette, original typography via locally bundled Fontsource packages.
+- `public/assets/kali-yantra.svg`: editable draft, five nested downward triangles, eight lotus petals, circle, gated square and bindu. Requires client review.
+
+## Asset provenance
+Portrait: https://priyanka-bhatnagar-dark.vercel.app/images/priyanka-cutout.png (original 923x1200 PNG, converted to WebP; no facial alteration).
+Product image and derived label, marble crop and fallback crop: https://priyanka-bhatnagar-dark.vercel.app/images/products/kamakhya-sindoor.jpg (1000x1000).
+
+Product model is a provisional Three.js interpretation from a single product photo, not a scanned 3D asset. No invented product labels or generated likeness. The full 3D scene does not use the loose powder shown in the original product photo. Original high-resolution portrait, front/side/top/open jar views, hibiscus cutouts, full marble texture and other scene assets are still requested. Client should confirm rights to use site imagery before public launch.
+
+## Checkpoint verification
+- Vite production build: passed.
+- Desktop cloud browser: WebGL creation unavailable; no-WebGL still version appeared, visual inspected.
+- Product navigation, details, add-to-thali, quantity change and calculated total: manually verified in still version; generated WhatsApp message inspected (not sent).
+- GPU animation, 3D jar appearance/accuracy, exact particle landing, real mobile/iOS/Android/Instagram browsers, actual FPS, reduced-motion media test, WhatsApp link preview rendering: not yet verified.
+- Booking and out-of-scope desktop navigation use original site/official YouTube destinations for now. No remaining scenes implemented.
+- Price, copy and product details use supplied DESIGN.md and Facts&Voice.pdf (OCR) and live-site confirmation.
+- The final visual of the recording is the first product, not the dawn finale.

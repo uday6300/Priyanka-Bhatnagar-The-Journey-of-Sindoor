@@ -1,0 +1,67 @@
+import '@fontsource/rozha-one/latin-400.css';
+import '@fontsource/rozha-one/devanagari-400.css';
+import '@fontsource-variable/anek-devanagari';
+import './style.css';
+import gsap from 'gsap';
+import {ScrollTrigger} from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+gsap.registerPlugin(ScrollTrigger);
+ScrollTrigger.config({ignoreMobileResize:true});
+const stage=document.querySelector('#stage'),story=document.querySelector('#story'),frames=[...document.querySelectorAll('.frame')],reduce=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width:767px)').matches;
+const state={time:0},total=mobile?4.0:5.0,durations=mobile?[.8,1.1,1.1,1]:[1,1.5,1.5,1];
+let cinema,tl,lenis,raf,scrollStart=0,scrollEnd=0,stageVisible=true,started=performance.now(),lastT=-1;
+const progress=document.querySelector('.progress i'),second=document.querySelector('.second'),heroCopy=document.querySelector('.hero-copy'),revealCopy=document.querySelector('.reveal-copy'),productCopy=document.querySelector('.product-copy');
+const clamp=x=>Math.max(0,Math.min(1,x));const smooth=(a,b,x)=>{let y=clamp((x-a)/(b-a));return y*y*(3-2*y)};
+function ui(t){
+  const scene=t<.91?0:t<2.11?1:t<3.13?2:3;
+  frames.forEach((f,i)=>{let is=scene===i;f.classList.toggle('active',is);f.inert=!is;f.setAttribute('aria-hidden',String(!is))});
+  const heroAlpha=1-smooth(.63,.95,t);heroCopy.style.opacity=heroAlpha;second.style.opacity=1-smooth(.04,.38,t);
+  frames[1].querySelector('.yantra-copy').style.opacity=smooth(.95,1.15,t)*(1-smooth(2.01,2.25,t));
+  revealCopy.style.opacity=smooth(2.77,2.93,t)*(1-smooth(3.03,3.20,t));
+  productCopy.style.opacity=smooth(3.55,3.78,t);
+  progress.style.width=(tl?.scrollTrigger?.progress??0)*100+'%';
+}
+function staticMode(){
+  cancelAnimationFrame(raf);tl?.scrollTrigger?.kill();tl?.kill();lenis?.destroy();cinema?.dispose();document.body.classList.remove('animated');document.body.classList.add('static');
+  frames.forEach(f=>{f.inert=false;f.removeAttribute('aria-hidden');f.style.opacity='';f.style.visibility=''});[heroCopy,second,revealCopy,productCopy,frames[1].querySelector('.yantra-copy')].forEach(e=>e.style.opacity='');
+}
+function jump(n){
+  const isShop=n==='shop';if(document.body.classList.contains('animated')&&tl){const fraction=isShop?(durations[0]+durations[1]+durations[2]+durations[3]*.95)/total:0;const y=scrollStart+(scrollEnd-scrollStart)*fraction;lenis?lenis.scrollTo(y,{immediate:true,force:true}):window.scrollTo(0,y);ScrollTrigger.update();}
+  else document.querySelector(isShop?'#shop':'#offering').scrollIntoView({behavior:'instant'});
+}
+document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();jump(a.dataset.jump)}));
+async function init(){
+  if(reduce.matches){staticMode();return}
+  try{
+    const {createCinema}=await import('./cinema.js');cinema=await createCinema(document.querySelector('#world'),mobile);
+    document.body.classList.add('animated');document.body.classList.remove('static');
+    if(!mobile&&matchMedia('(pointer:fine)').matches){lenis=new Lenis({smoothWheel:true,autoRaf:false});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis?.raf(t*1000));gsap.ticker.lagSmoothing(0)}
+    tl=gsap.timeline({scrollTrigger:{trigger:story,start:'top top',end:()=>'+='+Math.round(stage.clientHeight*total),pin:stage,scrub:true,anticipatePin:1,invalidateOnRefresh:true,onRefresh:self=>{scrollStart=self.start;scrollEnd=self.end;cinema.resize();},onUpdate:()=>ui(state.time)}});
+    durations.forEach((duration,i)=>tl.to(state,{time:i+1,duration,ease:'none'}));
+    ScrollTrigger.refresh();ui(state.time);started=performance.now();
+    const watch=new IntersectionObserver(e=>stageVisible=e[0].isIntersecting);watch.observe(stage);
+    function tick(now){raf=requestAnimationFrame(tick);if(document.hidden||!stageVisible)return;const t=state.time,open=t>.04?1:smooth(0,2,(now-started)/1000);if(t!==lastT||t<.65||(!mobile&&t>3.72)){cinema.draw(t,(now-started)/1000,open);ui(t);lastT=t}}
+    raf=requestAnimationFrame(tick);
+    window.addEventListener('resize',()=>cinema?.resize(),{passive:true});
+  }catch(err){console.warn('Still version:',err);staticMode()}
+}
+window.addEventListener('cinema-failed',staticMode);reduce.addEventListener('change',()=>{if(reduce.matches)staticMode();else location.reload()});
+const wa=msg=>'https://wa.me/919286156600?text='+encodeURIComponent(msg),price=n=>'₹'+n.toLocaleString('en-IN');
+const message='Namaste Priyanka ji, I would like to order Kamakhya Sindoor (₹11,000). Please share payment and delivery details.\n\nName:\nDelivery address:\nPhone:';
+document.querySelectorAll('.order').forEach(a=>a.href=wa(message));
+let quantity=0;try{quantity=Math.max(0,Math.min(99,parseInt(localStorage.getItem('priyanka-thali')||'0',10)||0))}catch{}
+const thali=document.querySelector('#thali'),details=document.querySelector('#details'),content=document.querySelector('#thali-content');
+function renderThali(){
+  document.querySelectorAll('.count').forEach(e=>e.textContent=quantity);
+  try{localStorage.setItem('priyanka-thali',String(quantity))}catch{}
+  content.innerHTML=quantity?'<div class="item"><img src="/assets/kamakhya.webp" alt=""><div><strong>Kamakhya Sindoor</strong><p>₹11,000</p><div class="quantity"><button data-change="-1" aria-label="Decrease quantity">−</button><span>'+quantity+'</span><button data-change="1" aria-label="Increase quantity">+</button><button data-remove>Remove</button></div></div></div><div class="total"><span>Total</span><span>'+price(quantity*11000)+'</span></div><p>Delivery and payment are confirmed personally on WhatsApp.</p><a class="primary" target="_blank" rel="noopener" href="'+wa('Namaste Priyanka ji, I would like to order:\n'+quantity+' x Kamakhya Sindoor ('+price(quantity*11000)+')\nTotal: '+price(quantity*11000)+'\nPlease share payment and delivery details.\n\nName:\nDelivery address:\nPhone:')+'">Send order on WhatsApp</a>':'<p>Your thali is empty.</p><button class="text-link" data-to-shop>Shop sacred products</button>';
+}
+function openDialog(d){lenis?.stop();d.showModal()}
+document.querySelectorAll('.thali-trigger').forEach(b=>b.addEventListener('click',()=>openDialog(thali)));
+document.querySelector('#details-open').addEventListener('click',()=>openDialog(details));
+document.querySelector('#add').addEventListener('click',()=>{quantity=Math.min(99,quantity+1);renderThali();gsap.fromTo('.count',{scale:1.5},{scale:1,duration:.45,ease:'back.out(2)'});openDialog(thali)});
+content.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-change'))quantity=Math.max(0,Math.min(99,quantity+Number(b.dataset.change)));if(b.hasAttribute('data-remove'))quantity=0;if(b.hasAttribute('data-to-shop')){thali.close();jump('shop')}renderThali()});
+for(const d of [thali,details]){d.querySelector('.close').addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});d.addEventListener('close',()=>lenis?.start())}
+renderThali();
+document.body.classList.add('static');
+init();

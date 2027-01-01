@@ -1,0 +1,1 @@
+{"name":"priyanka-sindoor","private":true,"type":"module","scripts":{"dev":"vite --host 0.0.0.0","build":"vite build","preview":"vite preview --host 0.0.0.0"},"dependencies":{"vite":"^7.0.0","three":"^0.180.0","gsap":"^3.13.0","lenis":"^1.3.0","@fontsource/rozha-one":"^5.2.0","@fontsource-variable/anek-devanagari":"^5.2.0"}}

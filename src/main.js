@@ -9,13 +9,16 @@ gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ignoreMobileResize:true});
 const stage=document.querySelector('#stage'),story=document.querySelector('#story'),frames=[...document.querySelectorAll('.frame')],reduce=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width:767px)').matches;
 const state={time:0},total=mobile?4.0:5.0,durations=mobile?[.8,1.1,1.1,1]:[1,1.5,1.5,1];
-let cinema,tl,lenis,raf,scrollStart=0,scrollEnd=0,stageVisible=true,started=performance.now(),lastT=-1,activeScene=-1;
+let cinema,tl,lenis,raf,staticObserver,scrollStart=0,scrollEnd=0,stageVisible=true,started=performance.now(),lastT=-1,activeScene=-1;
 const progress=document.querySelector('.progress i'),second=document.querySelector('.second'),heroCopy=document.querySelector('.hero-copy'),revealCopy=document.querySelector('.reveal-copy'),productCopy=document.querySelector('.product-copy');
 const clamp=x=>Math.max(0,Math.min(1,x));const smooth=(a,b,x)=>{let y=clamp((x-a)/(b-a));return y*y*(3-2*y)};
+const rail=[...document.querySelectorAll('.story-rail a')];
+function setRail(scene){rail.forEach((a,i)=>i===scene?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'))}
 function ui(t){
-  const scene=t<.91?0:t<2.18?1:t<3.13?2:3;
-  if(activeScene!==scene){activeScene=scene;frames.forEach((f,i)=>{let is=scene===i;f.classList.toggle('active',is);f.inert=!is;f.setAttribute('aria-hidden',String(!is))});}
+  const scene=t<.96?0:t<2.18?1:t<3.13?2:3;
+  if(activeScene!==scene){activeScene=scene;setRail(scene);frames.forEach((f,i)=>{let is=scene===i;f.classList.toggle('active',is);f.inert=!is;f.setAttribute('aria-hidden',String(!is))});}
   stage.style.setProperty('--reveal',String(smooth(2.48,2.74,t)*(1-smooth(2.99,3.28,t))));
+  stage.style.setProperty('--light-x',(50-23*smooth(2.77,2.95,t))+'%');
   stage.style.setProperty('--shop-light',String(smooth(3.04,3.45,t)));
   const heroAlpha=1-smooth(.63,.95,t);heroCopy.style.opacity=heroAlpha;second.style.opacity=1-smooth(.04,.38,t);
   frames[1].querySelector('.yantra-copy').style.opacity=smooth(.95,1.15,t)*(1-smooth(2.01,2.25,t));
@@ -23,20 +26,30 @@ function ui(t){
   productCopy.style.opacity=smooth(3.61,3.86,t);
   progress.style.width=(tl?.scrollTrigger?.progress??0)*100+'%';
 }
+function observeStatic(){
+  staticObserver?.disconnect();
+  staticObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)setRail(frames.indexOf(e.target))},{rootMargin:'-38% 0px -38% 0px'});
+  frames.forEach(f=>staticObserver.observe(f));
+}
 function staticMode(){
   cancelAnimationFrame(raf);tl?.scrollTrigger?.kill();tl?.kill();lenis?.destroy();cinema?.dispose();document.body.classList.remove('animated');document.body.classList.add('static');
-  frames.forEach(f=>{f.inert=false;f.removeAttribute('aria-hidden');f.style.opacity='';f.style.visibility=''});[heroCopy,second,revealCopy,productCopy,frames[1].querySelector('.yantra-copy')].forEach(e=>e.style.opacity='');
+  frames.forEach(f=>{f.inert=false;f.removeAttribute('aria-hidden');f.style.opacity='';f.style.visibility=''});[heroCopy,second,revealCopy,productCopy,frames[1].querySelector('.yantra-copy')].forEach(e=>e.style.opacity='');observeStatic();
 }
 function jump(n){
-  const isShop=n==='shop';if(document.body.classList.contains('animated')&&tl){const fraction=isShop?(durations[0]+durations[1]+durations[2]+durations[3]*.95)/total:0;const y=scrollStart+(scrollEnd-scrollStart)*fraction;lenis?lenis.scrollTo(y,{immediate:true,force:true}):window.scrollTo(0,y);ScrollTrigger.update();}
-  else document.querySelector(isShop?'#shop':'#offering').scrollIntoView({behavior:'instant'});
+  const targets={offering:0,yantra:1.78,bindi:2.97,shop:3.96};
+  if(document.body.classList.contains('animated')&&tl){
+    const t=targets[n]??0,i=Math.min(3,Math.floor(t));
+    const fraction=(durations.slice(0,i).reduce((a,b)=>a+b,0)+durations[i]*(t-i))/total;
+    const y=scrollStart+(scrollEnd-scrollStart)*fraction;
+    lenis?lenis.scrollTo(y,{immediate:true,force:true}):window.scrollTo(0,y);ScrollTrigger.update();
+  }else document.getElementById(n)?.scrollIntoView({behavior:reduce.matches?'instant':'smooth'});
 }
 document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();jump(a.dataset.jump)}));
 async function init(){
   if(reduce.matches){staticMode();return}
   try{
     const {createCinema}=await import('./cinema.js');cinema=await createCinema(document.querySelector('#world'),mobile);
-    document.body.classList.add('animated');document.body.classList.remove('static');
+    staticObserver?.disconnect();document.body.classList.add('animated');document.body.classList.remove('static');
     if(!mobile&&matchMedia('(pointer:fine)').matches){lenis=new Lenis({smoothWheel:true,autoRaf:false});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis?.raf(t*1000));gsap.ticker.lagSmoothing(0)}
     tl=gsap.timeline({scrollTrigger:{trigger:story,start:'top top',end:()=>'+='+Math.round(stage.clientHeight*total),pin:stage,scrub:true,anticipatePin:1,invalidateOnRefresh:true,onRefresh:self=>{scrollStart=self.start;scrollEnd=self.end;cinema.resize();},onUpdate:()=>ui(state.time)}});
     durations.forEach((duration,i)=>tl.to(state,{time:i+1,duration,ease:'none'}));
@@ -76,4 +89,4 @@ content.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
 for(const d of [thali,details]){d.querySelector('.close').addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});d.addEventListener('close',()=>lenis?.start())}
 renderThali();
 document.body.classList.add('static');
-init();
+observeStatic();init();

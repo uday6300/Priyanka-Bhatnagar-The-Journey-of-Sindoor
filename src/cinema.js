@@ -29,10 +29,10 @@ export async function createCinema(mount,mobile){
     order[i]=i/count;
   }el.remove();
   geo.setAttribute('position',new THREE.BufferAttribute(positions,3));geo.setAttribute('aTarget',new THREE.BufferAttribute(target,3));geo.setAttribute('aSeed',new THREE.BufferAttribute(seeds,4));geo.setAttribute('aOrder',new THREE.BufferAttribute(order,1));
-  const U={uT:{value:0},uClock:{value:0},uOpen:{value:1},uScale:{value:.58},uYantraY:{value:.15},uBindi:{value:new THREE.Vector2()},uHands:{value:new THREE.Vector2()},uJar:{value:new THREE.Vector2()},uDpr:{value:renderer.getPixelRatio()},uJarScale:{value:1},uAspect:{value:1},uPixelScale:{value:1}};
+  const U={uT:{value:0},uClock:{value:0},uOpen:{value:1},uScale:{value:.58},uYantraY:{value:.15},uYantraX:{value:0},uBindi:{value:new THREE.Vector2()},uHands:{value:new THREE.Vector2()},uJar:{value:new THREE.Vector2()},uDpr:{value:renderer.getPixelRatio()},uJarScale:{value:1},uAspect:{value:1},uPixelScale:{value:1}};
   const mat=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,depthTest:true,vertexShader:`
   attribute vec3 aTarget;attribute vec4 aSeed;attribute float aOrder;
-  uniform float uT,uClock,uOpen,uScale,uYantraY,uDpr,uJarScale,uAspect,uPixelScale;uniform vec2 uBindi,uHands,uJar;
+  uniform float uT,uClock,uOpen,uScale,uYantraY,uYantraX,uDpr,uJarScale,uAspect,uPixelScale;uniform vec2 uBindi,uHands,uJar;
   varying float vAlpha,vSeed,vGrain;
   void main(){
     float t=uT;
@@ -46,7 +46,7 @@ export async function createCinema(mount,mobile){
     float tilt=1.-.55*smoothstep(.64,1.06,t)+.55*smoothstep(1.70,1.98,t);
     float draw=smoothstep(0.,1.,clamp(((t-1.)-aOrder*.71)/.115,0.,1.));
     vec2 grain=vec2(aSeed.x-.5,aSeed.y-.5)*.006;
-    vec3 yantra=vec3(aTarget.x*uScale+grain.x,aTarget.y*uScale*tilt+uYantraY+grain.y,-.34);
+    vec3 yantra=vec3(aTarget.x*uScale+uYantraX+grain.x,aTarget.y*uScale*tilt+uYantraY+grain.y,-.34);
     vec3 q=mix(cloud,yantra,draw);
     // Powder follows an arc ahead of its assigned line, then settles without spinning the yantra.
     float arc=sin(draw*3.14159265);
@@ -54,7 +54,7 @@ export async function createCinema(mount,mobile){
     q.y+=arc*(.15+.13*aSeed.x);
     q.z+=arc*.32;
     float gather=smoothstep(2.04,2.31,t);
-    vec2 center=vec2(0.,uYantraY);
+    vec2 center=vec2(uYantraX,uYantraY);
     vec2 curl=vec2(-aTarget.y,aTarget.x)*sin(gather*3.14159265)*.045;
     q=mix(q,vec3(center+grain*.45,.27),gather);
     q.xy+=curl;
@@ -138,7 +138,7 @@ export async function createCinema(mount,mobile){
     photoH=mobile?Math.min(1.64,aspect*2/.769):1.76;
     photoW=photoH*923/1200;photoY=mobile?.83-photoH/2:.89-photoH/2;
     portrait.scale.set(photoW,photoH,1);portrait.position.set(0,photoY,-.15);
-    U.uAspect.value=aspect;U.uPixelScale.value=mobile?.95:1.10;U.uScale.value=Math.min(aspect*.87,mobile?.62:.75);U.uYantraY.value=mobile?.19:.17;
+    U.uAspect.value=aspect;U.uPixelScale.value=mobile?.95:1.10;U.uScale.value=mobile?Math.min(aspect*.87,.62):Math.min(aspect*.37,.72);U.uYantraY.value=mobile?.19:0;
     U.uBindi.value.set((.442-.5)*photoW,photoY+(.5-.118)*photoH);
     U.uHands.value.set((.49-.5)*photoW,photoY+(.5-.46)*photoH);
     jScale=mobile?Math.min(1,aspect*1.75):1.22;jarX=mobile?0:-aspect*.47;jarY=mobile?.27:.02;
@@ -148,10 +148,17 @@ export async function createCinema(mount,mobile){
   }
   resize();
   let current=0,opening=0,active=true,pointer=0;
-  mount.addEventListener('webglcontextlost',e=>{e.preventDefault();window.dispatchEvent(new Event('cinema-failed'))});
+  renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();window.dispatchEvent(new Event('cinema-failed'))});
   window.addEventListener('pointermove',e=>{pointer=(e.clientX/innerWidth-.5)*.205});
   function draw(t,seconds,open=1){
     if(!active)return;current=t;opening=open;U.uT.value=t;U.uClock.value=seconds;U.uOpen.value=open;
+    const moveRight=mobile?0:smooth(1.04,1.48,t)*(1-smooth(1.78,2.22,t));
+    U.uYantraX.value=aspect*.43*moveRight;
+    U.uYantraY.value=mobile?.19:0;
+    const portraitX=mobile?0:-aspect*.45*smooth(2.72,2.94,t);
+    portrait.position.x=portraitX;
+    U.uBindi.value.set(portraitX+(.442-.5)*photoW,photoY+(.5-.118)*photoH);
+    U.uHands.value.set(portraitX+(.49-.5)*photoW,photoY+(.5-.46)*photoH);
     portraitMat.uniforms.uLight.value=smooth(2.46,2.72,t);
     portraitMat.uniforms.uOpacity.value=(1-smooth(.85,1.11,t))+.63*smooth(1.72,2.0,t)-.63*smooth(2.08,2.34,t)+smooth(2.32,2.46,t)-smooth(3.02,3.26,t);
     portrait.visible=portraitMat.uniforms.uOpacity.value>.002;

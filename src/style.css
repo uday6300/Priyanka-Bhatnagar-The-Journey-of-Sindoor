@@ -4,3 +4,6 @@
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media(min-width:730px){.concern-labels{inset:56% 0 0}.concern-labels button:nth-child(even){margin-top:10%}}
 @media(max-width:729px){.hero{bottom:13%}.words{bottom:9%}.product{bottom:8%}.knots h2{font-size:2.2rem}.concern-labels{inset:24% 0 15%}}
+
+/* Labels are attached to the projected knot positions rather than a static grid. */
+.knots .concern-labels{position:fixed;inset:0;display:block;pointer-events:none}.knots .concern-labels button{position:absolute;width:min(18vw,185px);margin:0!important;padding:8px 4px;pointer-events:auto}.knots h2{position:relative;z-index:1}@media(max-width:729px){.knots .concern-labels button{width:42vw;font-size:clamp(1.05rem,4.4vw,1.3rem);padding:3px 4px}}

@@ -14,3 +14,5 @@ The 12 review positions can be opened with `?frame=0` through `?frame=11`. A scr
 Portrait and Kamakhya: existing approved prototype cutouts, from https://priyanka-bhatnagar-dark.vercel.app/. The other original product photos load from that site's /images/products/ directory; external host availability required. Content from supplied priyanka.md (December 29 2026). Verify all usage rights for public launch. Jaini and Anek Devanagari via Fontsource.
 
 V8: The custom procedural namaste outline in `src/cinema.js` is original red sindoor line artwork inspired by the supplied namaste outline reference. The scroll-driven construction uses indexed yantra grains and a granular arrival mask in `src/cinema.js`. View the outline at `?frame=4`.
+
+V9 restores the portrait silhouette per the latest review. Shakti, yantra and silhouette share indexed grain routes and spatial arrival/departure masks. The fabric has animated displacement, smooth UV lighting, tied bunches and attached labels; thread segments become particles and fill the authentic product image. Ambient cloth motion is disabled for reduced-motion visitors.

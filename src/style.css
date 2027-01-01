@@ -170,3 +170,42 @@ body:has(dialog[open]) .mobile-nav{visibility:hidden}
 }
 @media(max-width:390px){.hero h1{font-size:clamp(2.7rem,12.5vw,3.1rem)}.hero .actions{gap:3px 10px}.hero .primary{padding:11px 14px}.hero .text-link{font-size:.96rem}.product .actions>*{font-size:.94rem;padding:12px 12px}.frame{padding-inline:18px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.add-flight{display:none}}
+
+/* V4 — all images are in one persistent world. Only HTML copy transitions. */
+.animated .cinema-atmosphere{background:radial-gradient(ellipse at 50% 40%,#241016 0%,#120b0d 36%,var(--kajal) 76%)}
+.animated .cinema-atmosphere::before{background:radial-gradient(ellipse at 50% 44%,#6a131c55,transparent 65%)}
+.animated .cinema-atmosphere::after{background:radial-gradient(ellipse at 36% 44%,#71131b60,transparent 62%)}
+.animated .frame::after{display:none}
+.animated .frame-copy{text-shadow:0 2px 8px #0b0809,0 0 22px #0b0809}
+.animated .frame-copy::before{content:"";position:absolute;inset:-38px -30px -24px;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at center,#0b0809bd 0%,#0b080970 55%,transparent 78%)}
+.animated .hero h1{font-size:clamp(2.7rem,11vw,3.55rem)}
+.animated .hero-copy{max-width:900px}
+.animated .hero{padding-bottom:calc(var(--nav-height) + 32px)}
+.animated .yantra{align-items:flex-end;justify-content:flex-start;padding-bottom:calc(var(--nav-height) + 54px)}
+.animated .yantra-copy{text-align:left;max-width:480px}
+.animated .reveal .frame-copy{max-width:500px}
+.animated .product .frame-copy::before{background:radial-gradient(ellipse,#0b0809d9 25%,#0b0809b0 58%,transparent 79%)}
+.animated .product{padding-bottom:calc(var(--nav-height) + 18px)}
+.animated .product .next-scene{display:none}
+@media(min-width:768px){
+ .animated .hero h1{font-size:clamp(4rem,6.4vw,6.5rem)}
+ .animated .hero{padding-bottom:44px}
+ .animated .hero p{margin:13px auto}
+ .animated .yantra{justify-content:flex-start;align-items:flex-end;padding-bottom:54px}
+ .animated .yantra-copy{width:48%;max-width:550px}
+ .animated .yantra h2{font-size:clamp(2.6rem,4vw,4rem)}
+ .animated .reveal{align-items:flex-end;justify-content:flex-end;padding-bottom:74px}
+ .animated .reveal-copy{width:41%}
+ .animated .reveal h2{font-size:clamp(2.35rem,3.5vw,3.7rem)}
+ .animated .product{align-items:center;padding-bottom:54px}
+ .animated .product .frame-copy{width:39%}
+ .animated .product h2{font-size:clamp(3.2rem,5.2vw,4.8rem)}
+}
+@media(max-width:767px){
+ .animated .yantra-copy{width:100%;text-align:center}
+ .animated .reveal{padding-bottom:calc(var(--nav-height) + 30px)}
+ .animated .product .frame-copy{max-width:430px}
+ .animated .product h2{font-size:clamp(2.3rem,9.6vw,3.1rem)}
+ .animated .product .price{margin:4px 0 9px}
+}
+.static .hero-still .portrait-still{filter:brightness(.12) saturate(.7) drop-shadow(-7px 0 22px #8e0f142c)}

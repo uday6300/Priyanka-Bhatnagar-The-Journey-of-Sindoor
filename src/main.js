@@ -8,23 +8,24 @@ import Lenis from 'lenis';
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ignoreMobileResize:true});
 const stage=document.querySelector('#stage'),story=document.querySelector('#story'),frames=[...document.querySelectorAll('.frame')],reduce=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width:767px)').matches;
-const state={time:0},total=mobile?4.0:5.0,durations=mobile?[.8,1.1,1.1,1]:[1,1.5,1.5,1];
+const state={time:0},total=mobile?6.0:6.6;
 let cinema,tl,lenis,raf,staticObserver,scrollStart=0,scrollEnd=0,stageVisible=true,started=performance.now(),lastT=-1,activeScene=-1;
 const progress=document.querySelector('.progress i'),second=document.querySelector('.second'),heroCopy=document.querySelector('.hero-copy'),revealCopy=document.querySelector('.reveal-copy'),productCopy=document.querySelector('.product-copy');
 const clamp=x=>Math.max(0,Math.min(1,x));const smooth=(a,b,x)=>{let y=clamp((x-a)/(b-a));return y*y*(3-2*y)};
 const rail=[...document.querySelectorAll('.story-rail a')];
 function setRail(scene){rail.forEach((a,i)=>i===scene?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'))}
 function ui(t){
-  const scene=t<.96?0:t<2.18?1:t<3.13?2:3;
+  const scene=t<.17?0:t<.56?1:t<.925?2:3;
   if(activeScene!==scene){activeScene=scene;setRail(scene);frames.forEach((f,i)=>{let is=scene===i;f.classList.toggle('active',is);f.inert=!is;f.setAttribute('aria-hidden',String(!is))});}
-  stage.style.setProperty('--reveal',String(smooth(2.48,2.74,t)*(1-smooth(2.99,3.28,t))));
-  stage.style.setProperty('--light-x',(50-23*smooth(2.77,2.95,t))+'%');
-  stage.style.setProperty('--shop-light',String(smooth(3.04,3.45,t)));
-  const heroAlpha=1-smooth(.63,.95,t);heroCopy.style.opacity=heroAlpha;second.style.opacity=1-smooth(.04,.38,t);
-  frames[1].querySelector('.yantra-copy').style.opacity=smooth(.95,1.15,t)*(1-smooth(2.01,2.25,t));
-  revealCopy.style.opacity=smooth(2.80,2.95,t)*(1-smooth(3.04,3.18,t));
-  productCopy.style.opacity=smooth(3.61,3.86,t);
-  progress.style.width=(tl?.scrollTrigger?.progress??0)*100+'%';
+  stage.style.setProperty('--reveal',String(smooth(.755,.805,t)*(1-smooth(.90,.99,t))));
+  stage.style.setProperty('--light-x','50%');
+  stage.style.setProperty('--shop-light',String(smooth(.92,1,t)));
+  const heroAlpha=1-smooth(.105,.166,t);heroCopy.style.opacity=heroAlpha;second.style.opacity=1-smooth(.04,.12,t);
+  frames[1].querySelector('.yantra-copy').style.opacity=smooth(.18,.24,t)*(1-smooth(.49,.56,t));
+  revealCopy.style.opacity=smooth(.835,.862,t)*(1-smooth(.895,.925,t));
+  productCopy.style.opacity=smooth(.951,.995,t);
+  const next=frames[scene].querySelector('.next-scene');if(next)next.style.opacity=scene===0?heroAlpha:scene===1?smooth(.18,.24,t)*(1-smooth(.49,.56,t)):smooth(.835,.862,t)*(1-smooth(.895,.925,t));
+  progress.style.width=t*100+'%';
 }
 function observeStatic(){
   staticObserver?.disconnect();
@@ -36,10 +37,9 @@ function staticMode(){
   frames.forEach(f=>{f.inert=false;f.removeAttribute('aria-hidden');f.style.opacity='';f.style.visibility=''});[heroCopy,second,revealCopy,productCopy,frames[1].querySelector('.yantra-copy')].forEach(e=>e.style.opacity='');observeStatic();
 }
 function jump(n){
-  const targets={offering:0,yantra:1.78,bindi:2.97,shop:3.96};
+  const targets={offering:0,yantra:.42,bindi:.865,shop:1};
   if(document.body.classList.contains('animated')&&tl){
-    const t=targets[n]??0,i=Math.min(3,Math.floor(t));
-    const fraction=(durations.slice(0,i).reduce((a,b)=>a+b,0)+durations[i]*(t-i))/total;
+    const fraction=targets[n]??0;
     const y=scrollStart+(scrollEnd-scrollStart)*fraction;
     lenis?lenis.scrollTo(y,{immediate:true,force:true}):window.scrollTo(0,y);ScrollTrigger.update();
   }else document.getElementById(n)?.scrollIntoView({behavior:reduce.matches?'instant':'smooth'});
@@ -52,10 +52,10 @@ async function init(){
     staticObserver?.disconnect();document.body.classList.add('animated');document.body.classList.remove('static');
     if(!mobile&&matchMedia('(pointer:fine)').matches){lenis=new Lenis({smoothWheel:true,autoRaf:false});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis?.raf(t*1000));gsap.ticker.lagSmoothing(0)}
     tl=gsap.timeline({scrollTrigger:{trigger:story,start:'top top',end:()=>'+='+Math.round(stage.clientHeight*total),pin:stage,scrub:true,anticipatePin:1,invalidateOnRefresh:true,onRefresh:self=>{scrollStart=self.start;scrollEnd=self.end;cinema.resize();},onUpdate:()=>ui(state.time)}});
-    durations.forEach((duration,i)=>tl.to(state,{time:i+1,duration,ease:'none'}));
+    tl.to(state,{time:1,duration:1,ease:'none'});
     ScrollTrigger.refresh();ui(state.time);started=performance.now();
     const watch=new IntersectionObserver(e=>stageVisible=e[0].isIntersecting);watch.observe(stage);
-    function tick(now){raf=requestAnimationFrame(tick);if(document.hidden||!stageVisible)return;const t=state.time,open=t>.04?1:smooth(0,2,(now-started)/1000);if(t!==lastT||t<.65||(!mobile&&t>3.72)){cinema.draw(t,(now-started)/1000,open);ui(t);lastT=t}}
+    function tick(now){raf=requestAnimationFrame(tick);if(document.hidden||!stageVisible)return;const t=state.time,open=t>.04?1:smooth(0,2,(now-started)/1000);if(t!==lastT||(t<.012&&now-started<2100)){cinema.draw(t,(now-started)/1000,open);ui(t);lastT=t}}
     raf=requestAnimationFrame(tick);
     window.addEventListener('resize',()=>cinema?.resize(),{passive:true});
   }catch(err){console.warn('Still version:',err);staticMode()}

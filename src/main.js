@@ -1,92 +1,56 @@
-import '@fontsource/rozha-one/latin-400.css';
-import '@fontsource/rozha-one/devanagari-400.css';
+import '@fontsource/jaini/devanagari.css';
+import '@fontsource/jaini/latin.css';
 import '@fontsource-variable/anek-devanagari';
 import './style.css';
+import {createCinema} from './cinema.js';
+import {data} from './data.js';
 import gsap from 'gsap';
-import {ScrollTrigger} from 'gsap/ScrollTrigger';
+import ScrollTrigger from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 gsap.registerPlugin(ScrollTrigger);
-ScrollTrigger.config({ignoreMobileResize:true});
-const stage=document.querySelector('#stage'),story=document.querySelector('#story'),frames=[...document.querySelectorAll('.frame')],reduce=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width:767px)').matches;
-const state={time:0},total=mobile?6.0:6.6;
-let cinema,tl,lenis,raf,staticObserver,scrollStart=0,scrollEnd=0,stageVisible=true,started=performance.now(),lastT=-1,activeScene=-1;
-const progress=document.querySelector('.progress i'),second=document.querySelector('.second'),heroCopy=document.querySelector('.hero-copy'),revealCopy=document.querySelector('.reveal-copy'),productCopy=document.querySelector('.product-copy');
-const clamp=x=>Math.max(0,Math.min(1,x));const smooth=(a,b,x)=>{let y=clamp((x-a)/(b-a));return y*y*(3-2*y)};
-const rail=[...document.querySelectorAll('.story-rail a')];
-function setRail(scene){rail.forEach((a,i)=>i===scene?a.setAttribute('aria-current','step'):a.removeAttribute('aria-current'))}
-function ui(t){
-  const scene=t<.17?0:t<.56?1:t<.925?2:3;
-  if(activeScene!==scene){activeScene=scene;setRail(scene);frames.forEach((f,i)=>{let is=scene===i;f.classList.toggle('active',is);f.inert=!is;f.setAttribute('aria-hidden',String(!is))});}
-  stage.style.setProperty('--reveal',String(smooth(.755,.805,t)*(1-smooth(.90,.99,t))));
-  stage.style.setProperty('--light-x','50%');
-  stage.style.setProperty('--shop-light',String(smooth(.92,1,t)));
-  const heroAlpha=1-smooth(.105,.166,t);heroCopy.style.opacity=heroAlpha;second.style.opacity=1-smooth(.04,.12,t);
-  frames[1].querySelector('.yantra-copy').style.opacity=smooth(.18,.24,t)*(1-smooth(.49,.56,t));
-  revealCopy.style.opacity=smooth(.835,.862,t)*(1-smooth(.895,.925,t));
-  productCopy.style.opacity=smooth(.951,.995,t);
-  const next=frames[scene].querySelector('.next-scene');if(next)next.style.opacity=scene===0?heroAlpha:scene===1?smooth(.18,.24,t)*(1-smooth(.49,.56,t)):smooth(.835,.862,t)*(1-smooth(.895,.925,t));
-  progress.style.width=t*100+'%';
-}
-function observeStatic(){
-  staticObserver?.disconnect();
-  staticObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting)setRail(frames.indexOf(e.target))},{rootMargin:'-38% 0px -38% 0px'});
-  frames.forEach(f=>staticObserver.observe(f));
-}
-function staticMode(){
-  cancelAnimationFrame(raf);tl?.scrollTrigger?.kill();tl?.kill();lenis?.destroy();cinema?.dispose();document.body.classList.remove('animated');document.body.classList.add('static');
-  frames.forEach(f=>{f.inert=false;f.removeAttribute('aria-hidden');f.style.opacity='';f.style.visibility=''});[heroCopy,second,revealCopy,productCopy,frames[1].querySelector('.yantra-copy')].forEach(e=>e.style.opacity='');observeStatic();
-}
-function jump(n){
-  const targets={offering:0,yantra:.42,bindi:.865,shop:1};
-  if(document.body.classList.contains('animated')&&tl){
-    const fraction=targets[n]??0;
-    const y=scrollStart+(scrollEnd-scrollStart)*fraction;
-    lenis?lenis.scrollTo(y,{immediate:true,force:true}):window.scrollTo(0,y);ScrollTrigger.update();
-  }else document.getElementById(n)?.scrollIntoView({behavior:reduce.matches?'instant':'smooth'});
-}
-document.querySelectorAll('[data-jump]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();jump(a.dataset.jump)}));
-async function init(){
-  if(reduce.matches){staticMode();return}
-  try{
-    const {createCinema}=await import('./cinema.js');cinema=await createCinema(document.querySelector('#world'),mobile);
-    staticObserver?.disconnect();document.body.classList.add('animated');document.body.classList.remove('static');
-    if(!mobile&&matchMedia('(pointer:fine)').matches){lenis=new Lenis({smoothWheel:true,autoRaf:false});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis?.raf(t*1000));gsap.ticker.lagSmoothing(0)}
-    tl=gsap.timeline({scrollTrigger:{trigger:story,start:'top top',end:()=>'+='+Math.round(stage.clientHeight*total),pin:stage,scrub:true,anticipatePin:1,invalidateOnRefresh:true,onRefresh:self=>{scrollStart=self.start;scrollEnd=self.end;cinema.resize();},onUpdate:()=>ui(state.time)}});
-    tl.to(state,{time:1,duration:1,ease:'none'});
-    ScrollTrigger.refresh();ui(state.time);started=performance.now();
-    const watch=new IntersectionObserver(e=>stageVisible=e[0].isIntersecting);watch.observe(stage);
-    function tick(now){raf=requestAnimationFrame(tick);if(document.hidden||!stageVisible)return;const t=state.time,open=t>.04?1:smooth(0,2,(now-started)/1000);if(t!==lastT||(t<.012&&now-started<2100)){cinema.draw(t,(now-started)/1000,open);ui(t);lastT=t}}
-    raf=requestAnimationFrame(tick);
-    window.addEventListener('resize',()=>cinema?.resize(),{passive:true});
-  }catch(err){console.warn('Still version:',err);staticMode()}
-}
-window.addEventListener('cinema-failed',staticMode);reduce.addEventListener('change',()=>{if(reduce.matches)staticMode();else location.reload()});
-const wa=msg=>'https://wa.me/919286156600?text='+encodeURIComponent(msg),price=n=>'₹'+n.toLocaleString('en-IN');
-const message='Namaste Priyanka ji, I would like to order Kamakhya Sindoor (₹11,000). Please share payment and delivery details.\n\nName:\nDelivery address:\nPhone:';
-document.querySelectorAll('.order').forEach(a=>a.href=wa(message));
-let quantity=0;try{quantity=Math.max(0,Math.min(99,parseInt(localStorage.getItem('priyanka-thali')||'0',10)||0))}catch{}
-const thali=document.querySelector('#thali'),details=document.querySelector('#details'),content=document.querySelector('#thali-content');
-function renderThali(){
-  document.body.dataset.thaliEmpty=String(quantity===0);document.querySelectorAll('.count').forEach(e=>e.textContent=quantity);
-  try{localStorage.setItem('priyanka-thali',String(quantity))}catch{}
-  content.innerHTML=quantity?'<div class="item"><img src="/assets/kamakhya.webp" alt=""><div><strong>Kamakhya Sindoor</strong><p>₹11,000</p><div class="quantity"><button data-change="-1" aria-label="Decrease quantity">−</button><span>'+quantity+'</span><button data-change="1" aria-label="Increase quantity">+</button><button data-remove>Remove</button></div></div></div><div class="total"><span>Total</span><span>'+price(quantity*11000)+'</span></div><p>Delivery and payment are confirmed personally on WhatsApp.</p><a class="primary" target="_blank" rel="noopener" href="'+wa('Namaste Priyanka ji, I would like to order:\n'+quantity+' x Kamakhya Sindoor ('+price(quantity*11000)+')\nTotal: '+price(quantity*11000)+'\nPlease share payment and delivery details.\n\nName:\nDelivery address:\nPhone:')+'">Send order on WhatsApp</a>':'<p>Your thali is empty.</p><button class="text-link" data-to-shop>Shop sacred products</button>';
-}
-function openDialog(d){lenis?.stop();d.showModal()}
-document.querySelectorAll('.thali-trigger').forEach(b=>b.addEventListener('click',()=>openDialog(thali)));
-document.querySelector('#details-open').addEventListener('click',()=>openDialog(details));
-document.querySelector('#add').addEventListener('click',()=>{
-  if(quantity>=99)return;
-  quantity++;renderThali();document.querySelector('#thali-status').textContent=quantity+' in your thali';
-  if(reduce.matches)return;
-  const end=document.querySelector(mobile?'.mobile-nav .thali-trigger':'.desktop-thali'),r=end.getBoundingClientRect();
-  const img=document.createElement('img');img.className='add-flight';img.src='/assets/kamakhya.webp';img.alt='';
-  const from=mobile?{x:innerWidth/2,y:innerHeight*.35}:{x:innerWidth*.27,y:innerHeight*.48};
-  document.body.append(img);
-  gsap.set(img,{left:from.x-35,top:from.y-35,scale:1.1,opacity:1});
-  gsap.to(img,{x:r.left+r.width/2-from.x,y:r.top+r.height/2-from.y,scale:.16,opacity:.25,duration:.70,ease:'power2.inOut',onComplete:()=>{img.remove();gsap.fromTo(end.querySelector('.count'),{scale:1.45},{scale:1,duration:.30,ease:'back.out(2)'})}});
-});
-content.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-change'))quantity=Math.max(0,Math.min(99,quantity+Number(b.dataset.change)));if(b.hasAttribute('data-remove'))quantity=0;if(b.hasAttribute('data-to-shop')){thali.close();jump('shop')}renderThali()});
-for(const d of [thali,details]){d.querySelector('.close').addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});d.addEventListener('close',()=>lenis?.start())}
-renderThali();
-document.body.classList.add('static');
-observeStatic();init();
+const WA='https://wa.me/919286156600', ORIGINAL='https://priyanka-bhatnagar-dark.vercel.app', money=n=>'₹'+n.toLocaleString('en-IN'), order=m=>WA+'?text='+encodeURIComponent(m);
+const products=data.products,services=data.services,concerns=data.concerns;
+const slug=['kamakhya-sindoor','baglamukhi-sindoor','millionaire-oil','urja-kavach-spray','trinetra-rakshak-potli'];
+const links=products.map((p,i)=>ORIGINAL+'/product.html?id='+slug[i]);
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const cta=(text,href,cls='primary')=>'<a class="'+cls+'" href="'+href+'">'+text+'</a>';
+const videos=[['Maa Tripura Sundari','0WC3_tO2yKA'],['Maa Baglamukhi','Ryo-Otg5x_c'],['Maa Kamala','cKaRcWAaDGg']];
+const faq=[['How do I pay for an order?','After you message on WhatsApp, the team shares UPI, bank transfer and card options. Nothing is charged until you confirm.'],['Do you deliver outside India?','Yes. International orders are shipped with tracking. Delivery time and shipping cost depend on the destination and are confirmed before payment.'],['Are the products safe to use on skin?','Do a small patch test first, and stop use if irritation occurs. Products are spiritual aids and not a substitute for medical advice.'],['Is my consultation confidential?','Completely. Your birth details, questions and anything you share stay between you and Priyanka.'],['How are consultations held?','In person in Delhi NCR, or by phone and video call for seekers anywhere in the world.']];
+$('#app').innerHTML=`
+<header><a class="brand" href="#home" data-jump="0">Priyanka Bhatnagar</a><nav><a href="#shop" data-jump=".76">Shop</a><a href="#consultations">Consultations</a><a href="#tantra-talk">Tantra Talk</a><a href="#book" class="book-link">Book</a></nav><button class="thali-button" id="cart-btn" aria-label="Open thali">Thali <span id="count">0</span></button><button class="menu" aria-label="Open navigation">☰</button></header>
+<main id="home">
+<section id="film" aria-label="The story of Shakti">
+<div class="stage"><div id="cinema"></div><div class="film-copy hero active" data-phase="hero"><h1>Tantra is power. Not fantasy.</h1><p>Astrology, tantra, numerology, tarot and energy healing, practised for more than 15 years.</p><div class="actions">${cta('Book a consultation','#book')}${cta('Shop sacred products','#shop','text-link jump-shop')}</div></div>
+<div class="film-copy yantra" data-phase="yantra"><h2>Daughter of Kali.<br><em>Voice of Mahavidya.</em></h2></div>
+<div class="film-copy words" data-phase="words"><h2>Spirituality का उद्देश्य डर बढ़ाना नहीं, बल्कि awareness, peace और inner strength को support करना होना चाहिए.</h2><p>15+ years of practice and 25,000+ consultations worldwide.</p></div>
+<div class="film-copy knots" data-phase="knots"><h2>What are you carrying right now?</h2><div class="concern-labels">${concerns.map((c,i)=>'<button data-concern="'+i+'">'+c[0]+'</button>').join('')}</div></div>
+<div class="film-copy product" id="shop" data-phase="product"><p class="hindi">${products[0].hi}</p><h2>${products[0].name}</h2><p>${products[0].line}</p><div class="price">${money(products[0].price)}</div><div class="actions">${cta('Order on WhatsApp',order('Hello, I would like to order Kamakhya Sindoor.'))}<button class="text-link" data-add="0">Add to thali</button></div><button class="details-link" data-product="0">Product details</button></div>
+<div class="film-progress"><div></div></div><button class="next-scene" aria-label="Scroll to the next moment"><span>Scroll to explore</span><b>↓</b></button></div></section>
+<section class="shop-more section" aria-labelledby="shop-heading"><div class="section-title"><div><p class="eyebrow">मार्गदर्शन, उपचार और उत्पाद</p><h2 id="shop-heading">Sacred products</h2></div><a class="text-link" target="_blank" rel="noopener" href="${ORIGINAL}/shop.html">See all 22 products ↗</a></div><div class="product-grid">${products.map((p,i)=>`<article class="product-card ${i===1?'still':''}"><div class="product-art">${i===0?'<img src="/assets/kamakhya.webp" alt="Kamakhya Sindoor">':'<img loading="lazy" src="'+ORIGINAL+'/images/products/'+slug[i]+'.jpg" alt="'+p.name+'">'}</div><div class="product-content"><p class="hindi">${p.hi}</p><h3>${p.name}</h3><p>${p.line}</p><strong>${money(p.price)}</strong><div class="actions"><button class="text-link" data-product="${i}">Details</button><button class="text-link" data-add="${i}">Add to thali</button></div></div></article>`).join('')}</div><p class="disclaimer">Products are spiritual aids and are not a substitute for medical or legal advice.</p></section>
+<section id="consultations" class="section consultations"><div class="section-title"><div><p class="eyebrow">सेवाएँ</p><h2>Consultations</h2></div><p>In-person sessions in Delhi NCR;<br>phone and video anywhere.</p></div><div class="service-list">${services.map((s,i)=>`<details><summary><span>${s[0]}</span><strong>${s[1]}</strong><span class="plus">+</span></summary><div><p>${s[2]}</p><button class="primary" data-service="${i}">Book this consultation</button></div></details>`).join('')}</div></section>
+<section id="tantra-talk" class="section talk"><div class="section-title"><div><p class="eyebrow">Tantra Talk by Priyanka</p><h2>Ancient Teachings for Modern Life</h2></div><a class="text-link" href="https://www.youtube.com/@tantratalkbypriyanka" target="_blank" rel="noopener">Watch on YouTube ↗</a></div><div class="videos">${videos.map(([n,id],i)=>`<article class="video"><button data-video="${id}" aria-label="Play ${n}"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg" alt=""><span>▶</span></button><h3>${n}</h3><a href="https://www.youtube.com/watch?v=${id}" target="_blank" rel="noopener">Watch on YouTube ↗</a></article>`).join('')}</div><div class="appearances"><h3>In conversation</h3><a href="https://www.youtube.com/watch?v=m7Z0bwmATKk">Tarun Sharma Show ↗</a><a href="https://www.youtube.com/watch?v=VBYAUri2pe8">Tiwari G Talk Show ↗</a><a href="https://www.youtube.com/watch?v=3EkLmnMqalg">Beyond The Screen with Shivijj ↗</a></div><div class="quotes"><blockquote>“Priyanka ji identified years of energy and karmic blockages. Her remedies were simple but powerful, and I saw immediate improvement in my emotional state.”<cite>Sneha, client</cite></blockquote><blockquote>“My business was collapsing. Priyanka ji's guidance gave me clarity, stability and unexpected growth. Her remedies changed everything.”<cite>Rohan, business owner, Delhi</cite></blockquote></div></section>
+<section id="book" class="section booking"><div><p class="eyebrow">संपर्क</p><h2>Book a consultation</h2><p>In person, by phone or video call.</p><p><a href="tel:+919286156600">+91 92861 56600</a><br><a href="tel:+918868067606">+91 88680 67606</a><br><a href="mailto:thepriyankabhatnagar1313@gmail.com">thepriyankabhatnagar1313@gmail.com</a></p></div><form id="booking-form"><label>Your name<input name="name" autocomplete="name" required></label><label>Phone number<input name="phone" type="tel" autocomplete="tel" required></label><label>Service<select name="service"><option value="">Select a service</option>${services.map(s=>'<option>'+s[0]+'</option>').join('')}</select></label><label>What are you carrying?<select name="concern"><option value="">Optional</option>${concerns.map(c=>'<option>'+c[0]+'</option>').join('')}</select></label><label>Message<textarea name="message" rows="3"></textarea></label><button class="primary" type="submit">Continue on WhatsApp</button></form></section>
+<section class="section faq"><h2>Common questions</h2>${faq.map(([q,a])=>'<details><summary>'+q+'<span class="plus">+</span></summary><p>'+a+'</p></details>').join('')}</section>
+<footer><div><h3>Priyanka Bhatnagar</h3><p>Daughter of Kali | Voice of Mahavidya</p></div><div class="socials"><a href="https://www.instagram.com/tantratalkbypriyanka/">Instagram</a><a href="https://www.youtube.com/@tantratalkbypriyanka">YouTube</a><a href="https://www.facebook.com/tantratalksbypriyanka/">Facebook</a></div><p>Products are spiritual aids and are not a substitute for medical or legal advice.</p></footer></main>
+<dialog id="modal"><button class="close" aria-label="Close dialog">×</button><div id="modal-body"></div></dialog><div id="toast" role="status"></div>`;
+let cart={};try{cart=JSON.parse(localStorage.getItem('thali')||'{}')}catch{}
+function updateCart(){localStorage.setItem('thali',JSON.stringify(cart));$('#count').textContent=Object.values(cart).reduce((a,b)=>a+b,0)}updateCart();
+let toastTimer;function toast(s){$('#toast').textContent=s;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),2200)}
+const dlg=$('#modal'),body=$('#modal-body');function modal(html){body.innerHTML=html;if(!dlg.open)dlg.showModal()}
+function cartView(){let items=Object.entries(cart).filter(([i,q])=>q>0),total=items.reduce((a,[i,q])=>a+products[i].price*q,0);modal('<h2>Your thali</h2>'+(!items.length?'<p>Your thali is empty.</p>':items.map(([i,q])=>'<div class="cart-row"><div><h3>'+products[i].name+'</h3><p>'+money(products[i].price*q)+'</p></div><button data-qty="'+i+':-1">−</button><span>'+q+'</span><button data-qty="'+i+':1">+</button></div>').join('')+'<h3>Total '+money(total)+'</h3>'+cta('Confirm on WhatsApp',order('Hello, I would like to order:\n'+items.map(([i,q])=>q+' × '+products[i].name+' — '+money(products[i].price*q)).join('\n')+'\nTotal '+money(total)))+'<p>No accounts, no checkout forms. You talk to a person.</p>'))}
+function goBook(i,concern){if(i!==undefined)$('#booking-form').elements.service.value=services[i][0];if(concern!==undefined)$('#booking-form').elements.concern.value=concerns[concern][0];dlg.close();$('#book').scrollIntoView({behavior:'smooth'})}
+document.addEventListener('click',e=>{let b=e.target.closest('button,a');if(!b)return;if(b.id==='cart-btn')cartView();if(b.classList.contains('close'))dlg.close();if(b.classList.contains('menu'))$('header').classList.toggle('menu-open');if(b.dataset.add!==undefined){let i=+b.dataset.add;cart[i]=(cart[i]||0)+1;updateCart();toast(products[i].name+' added to thali')}if(b.dataset.qty){let [i,d]=b.dataset.qty.split(':').map(Number);cart[i]=Math.max(0,(cart[i]||0)+d);updateCart();cartView()}if(b.dataset.product!==undefined){let i=+b.dataset.product,p=products[i];modal('<p class="hindi">'+p.hi+'</p><h2>'+p.name+'</h2><h3>'+money(p.price)+'</h3><p>'+p.about+'</p><h3>Benefits</h3><p>'+p.benefits+'</p><h3>For</h3><p>'+p.for+'</p><h3>Use</h3><p>'+p.use+'</p><div class="actions">'+cta('Order on WhatsApp',order('Hello, I would like to order '+p.name+'.'))+'<button class="text-link" data-add="'+i+'">Add to thali</button></div><p><a href="'+links[i]+'" target="_blank" rel="noopener">View original product ↗</a></p><p class="disclaimer">Products are spiritual aids and are not a substitute for medical or legal advice.</p>')}if(b.dataset.concern!==undefined){let i=+b.dataset.concern,c=concerns[i],si=[1,6,2,3,3][i];modal('<h2>'+c[0]+'</h2><p>'+c[1]+'</p><button class="primary" data-bookconcern="'+i+'">Book '+services[si][0]+'</button>')}if(b.dataset.bookconcern!==undefined){let i=+b.dataset.bookconcern;goBook([1,6,2,3,3][i],i)}if(b.dataset.service!==undefined)goBook(+b.dataset.service);if(b.dataset.video){let id=b.dataset.video;modal('<iframe title="Tantra Talk video" class="player" src="https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><a href="https://www.youtube.com/watch?v='+id+'">Open on YouTube ↗</a>')}if(b.dataset.jump!==undefined||b.classList.contains('jump-shop')){e.preventDefault();jump(b.dataset.jump!==undefined?+b.dataset.jump:.76);$('header').classList.remove('menu-open')}});
+dlg.addEventListener('close',()=>body.innerHTML='');
+$('#booking-form').addEventListener('submit',e=>{e.preventDefault();let f=new FormData(e.target);window.open(order('Hello, I would like to book a consultation.\nName: '+f.get('name')+'\nPhone: '+f.get('phone')+'\nService: '+f.get('service')+'\nConcern: '+f.get('concern')+'\nMessage: '+f.get('message')),'_blank','noopener')});
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches, lenis=!reduced&&!matchMedia('(pointer:coarse)').matches?new Lenis({duration:1.1,smoothWheel:true}):null;
+if(lenis){lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
+const film=$('#film'),stage=$('.stage');let progress=0,cinema;
+function jump(p){const y=film.offsetTop+(film.offsetHeight-stage.offsetHeight)*p;lenis?lenis.scrollTo(y):window.scrollTo({top:y,behavior:reduced?'instant':'smooth'})}
+const moments=[0,.055,.16,.23,.285,.36,.40,.55,.61,.66,.71,.77];
+$('.next-scene').addEventListener('click',()=>{let next=moments.find(p=>p>progress+.013);if(next===undefined) $('.shop-more').scrollIntoView({behavior:'smooth'});else jump(next)});
+function render(t){progress=t;if(cinema)cinema.draw(Math.min(.78,t));let phase=t<.035?'hero':t>.137&&t<.185?'yantra':t>.386&&t<.445?'words':t>.50&&t<.585?'knots':t>.749?'product':'';$$('.film-copy').forEach(el=>el.classList.toggle('active',el.dataset.phase===phase));$('.film-progress div').style.width=(t*100)+'%';$('header').classList.toggle('red-nav',t>.49&&t<.625);$('.next-scene').classList.toggle('light',t>.49&&t<.625);$('.next-scene span').textContent=t>.75?'Explore the shop':'Scroll to explore'}
+const trigger=ScrollTrigger.create({trigger:film,start:'top top',end:'bottom bottom',onUpdate:s=>render(s.progress)});
+createCinema($('#cinema')).then(c=>{cinema=c;render(trigger.progress);window.addEventListener('resize',()=>{c.resize();render(trigger.progress);ScrollTrigger.refresh()})}).catch(err=>{console.error(err);$('#cinema').classList.add('fallback');render(trigger.progress)});
+window.addEventListener('resize',()=>ScrollTrigger.refresh());
+const requestedFrame=new URLSearchParams(location.search).get('frame');if(requestedFrame!==null){let frame=Number(requestedFrame);if(Number.isInteger(frame)&&moments[frame]!==undefined)setTimeout(()=>{window.scrollTo(0,film.offsetTop+(film.offsetHeight-stage.offsetHeight)*moments[frame]);ScrollTrigger.update()},1200)}
+window.__film={jump,render,moments,get progress(){return progress},get camera(){return cinema?.camera}};

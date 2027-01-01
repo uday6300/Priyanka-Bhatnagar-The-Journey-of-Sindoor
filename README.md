@@ -16,3 +16,5 @@ Portrait and Kamakhya: existing approved prototype cutouts, from https://priyank
 V8: The custom procedural namaste outline in `src/cinema.js` is original red sindoor line artwork inspired by the supplied namaste outline reference. The scroll-driven construction uses indexed yantra grains and a granular arrival mask in `src/cinema.js`. View the outline at `?frame=4`.
 
 V9 restores the portrait silhouette per the latest review. Shakti, yantra and silhouette share indexed grain routes and spatial arrival/departure masks. The fabric has animated displacement, smooth UV lighting, tied bunches and attached labels; thread segments become particles and fill the authentic product image. Ambient cloth motion is disabled for reduced-motion visitors.
+
+V10: Refined the sindoor silhouette from the unchanged original portrait. Detailed clothing, jewellery and folded-hand contours remain blank cotton; the face is intentionally unmarked. The pallu wipe maintains visual registration with the portrait. Review at `?frame=4` and `?frame=5`.

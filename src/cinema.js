@@ -9,8 +9,21 @@ function textile(w,h,red=false){
  for(let y=0,k=0;y<h;y++)for(let x=0;x<w;x++,k+=4){let u=x/w,v=y/h,n=(rng(k,6)-.5)*7,fold=red?10*Math.sin(u*28+Math.sin(v*7)) + 5*Math.sin(v*17+u*9):9*Math.sin(u*35+Math.sin(v*5)*.8)+5*Math.cos(u*71+v*2),sun=red?14*Math.sin(u*4+v*2):7*Math.exp(-((u-.24)**2+(v-.1)**2)*7);let b=red?[183,17,28]:[247,245,240];for(let i=0;i<3;i++)d.data[k+i]=b[i]+fold+sun+n+(i===0?2:0);d.data[k+3]=255}g.putImageData(d,0,0);
  if(red){g.strokeStyle='#f4d9b5';g.lineWidth=2.2;for(let y=25;y<h;y+=39)for(let x=20;x<w;x+=43){let a=x+(Math.floor(y/39)%2)*22+4*(rng(x+y)-.5),b=y+4*(rng(x+y,3)-.5),s=3.5+rng(x+y,5)*2;g.beginPath();g.moveTo(a,b-s);g.lineTo(a+s,b);g.lineTo(a,b+s);g.lineTo(a-s,b);g.closePath();g.stroke()}g.fillStyle='#e7c078';g.fillRect(0,h-12,w,5);g.fillStyle='#822b20';g.fillRect(0,h-6,w,6)}return c;
 }
-function powder(mask){let c=canvas(mask.width,mask.height),g=c.getContext('2d'),m=mask.getContext('2d').getImageData(0,0,c.width,c.height),d=g.createImageData(c.width,c.height),pts=[];
- for(let y=0,i=0;y<c.height;y++)for(let x=0;x<c.width;x++,i+=4){let a=m.data[i+3];if(a>140&&rng(i,7)<.12)pts.push([x/c.width,y/c.height]);if(!a)continue;let n=(rng(i,8)-.5)*24,edge=x<2||y<2||x>=c.width-2||y>=c.height-2?0:Math.min(m.data[i-8+3],m.data[i+8+3],m.data[i-c.width*8+3],m.data[i+c.width*8+3])/255;d.data[i]=195+n-18*(1-edge);d.data[i+1]=20+n*.32;d.data[i+2]=29+n*.38;d.data[i+3]=a}g.putImageData(d,0,0);return {c,pts};
+function powder(mask,relief=false){let c=canvas(mask.width,mask.height),g=c.getContext('2d'),m=mask.getContext('2d').getImageData(0,0,c.width,c.height),d=g.createImageData(c.width,c.height),pts=[];
+ for(let y=0,i=0;y<c.height;y++)for(let x=0;x<c.width;x++,i+=4){let a=m.data[i+3];if(a>140&&rng(i,7)<.12)pts.push([x/c.width,y/c.height]);if(!a)continue;let n=(rng(i,8)-.5)*24,edge=x<2||y<2||x>=c.width-2||y>=c.height-2?0:Math.min(m.data[i-8+3],m.data[i+8+3],m.data[i-c.width*8+3],m.data[i+c.width*8+3])/255;let tone=relief?10*Math.sin(x/c.width*5-y/c.height*2.8)+5*Math.cos(x/c.width*12+y/c.height*3)-7*(y/c.height):0;d.data[i]=195+n-18*(1-edge)+tone;d.data[i+1]=20+n*.32+tone*.17;d.data[i+2]=29+n*.38+tone*.21;d.data[i+3]=a}g.putImageData(d,0,0);
+ if(relief){
+  // A scattering of small stationary grains along the outside of the
+  // drawing and its carved lines gives the powder an organic edge.
+  const w=c.width,h=c.height,k=m.data;g.fillStyle='#ac1d22';
+  for(let y=3;y<h-3;y+=2)for(let x=3;x<w-3;x+=2){let i=(y*w+x)*4;
+   if(k[i+3]>22||rng(i,61)>.29)continue;
+   const dx=3+Math.floor(rng(i,62)*5),dy=3+Math.floor(rng(i,63)*5);
+   if(x<dx||x>=w-dx||y<dy||y>=h-dy)continue;
+   if(Math.max(k[i-dx*4+3],k[i+dx*4+3],k[i-dy*w*4+3],k[i+dy*w*4+3])<140)continue;
+   g.globalAlpha=.12+.22*rng(i,64);g.beginPath();g.arc(x,y,.22+.48*rng(i,65),0,Math.PI*2);g.fill()
+  }g.globalAlpha=1
+ }
+ return {c,pts};
 }
 function wordMask(){let c=canvas(900,450),g=c.getContext('2d');g.fillStyle='#000';g.font='320px Jaini';g.textAlign='center';g.textBaseline='middle';g.fillText('शक्ति',450,245);return c}
 function yantraMask(){let c=canvas(800,800),g=c.getContext('2d');g.translate(400,400);g.scale(2.35,2.35);g.strokeStyle='#000';g.fillStyle='#000';g.lineWidth=3.5;g.lineJoin='round';g.lineCap='round';let path=new Path2D('M-23,-135 H-135 V-23 H-150 V23 H-135 V135 H-23 V150 H23 V135 H135 V23 H150 V-23 H135 V-135 H23 V-150 H-23 Z');g.stroke(path);
@@ -22,21 +35,60 @@ function portraitPhoto(photo){
  const w=600,h=630,c=canvas(w,h),g=c.getContext('2d');g.drawImage(photo,0,0,w,w*photo.height/photo.width);return c
 }
 function silhouetteMask(portrait){
- const c=canvas(portrait.width,portrait.height),g=c.getContext('2d');
- g.drawImage(portrait,0,0);g.globalCompositeOperation='source-in';g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);
- g.globalCompositeOperation='destination-out';g.strokeStyle='black';g.lineWidth=3.6;g.lineCap='round';g.lineJoin='round';
- // A few bare-cotton contours suggest the hairstyle, saree and namaste;
- // no eyes, nose, mouth, bindi or other identifying face details are drawn.
- const paths=[
- 'M169 91 C168 40 194 18 246 14 C297 15 321 49 328 92',
- 'M178 104 C174 57 200 44 245 45 C289 46 317 68 322 111 C325 158 301 202 259 213 C217 211 182 167 178 104',
- 'M161 242 Q208 268 274 316 L298 280 M331 226 Q298 246 282 286',
- 'M278 289 Q281 275 286 284 L302 343 Q308 376 300 401 Q286 407 278 382 L273 339 Q274 312 278 289',
- 'M294 285 Q296 273 302 286 L319 340 Q326 374 320 396 Q311 405 302 401',
- 'M302 405 Q316 424 331 436 L391 443 Q435 449 462 471 M271 392 Q195 440 74 454',
- 'M109 462 Q126 525 128 617 M191 456 Q201 517 215 628 M338 446 Q367 511 370 619'];
- for(const path of paths)g.stroke(new Path2D(path));
- g.globalCompositeOperation='source-over';return c
+ // Work in the photograph's original 923px coordinate space so the
+ // contours register precisely to the untouched photo under the pallu.
+ const c=canvas(900,945),g=c.getContext('2d');
+ g.drawImage(portrait,0,0,c.width,c.height);
+ g.globalCompositeOperation='source-in';g.fillStyle='#000';g.fillRect(0,0,c.width,c.height);
+ g.save();g.scale(c.width/923,c.width/923);g.globalCompositeOperation='destination-out';
+ g.strokeStyle='#000';g.fillStyle='#000';g.lineCap='round';g.lineJoin='round';
+ const line=(d,w=3.6)=>{g.lineWidth=w;g.stroke(new Path2D(d))};
+ // The face remains completely unmarked. Hair, face boundary and neck
+ // are traced from the real photo, not guessed facial features.
+ line('M259 119 C256 66 288 23 340 14 C395 3 453 24 492 72 C511 96 519 129 518 160',4.8);
+ line('M284 169 C292 112 312 78 352 61 C388 46 423 61 456 82 C491 104 509 143 510 189 C511 230 503 274 480 306 C463 331 434 349 407 350 C377 350 341 330 320 305 C291 272 282 226 284 169 Z',5);
+ line('M275 128 Q260 187 268 237 M523 176 Q536 249 512 307 M290 309 Q309 346 320 383 M484 322 Q480 357 494 373',2.7);
+ // Saree pallu and neckline: layered borders sweep naturally across the shoulders.
+ line('M184 398 Q230 424 268 461 Q309 504 346 548 M194 392 Q239 420 280 461 Q316 501 358 543',4.8);
+ line('M333 487 Q404 448 474 402 Q531 370 581 352 Q626 341 668 362',5);
+ line('M359 501 Q425 459 487 421 Q545 386 589 371 Q629 355 657 370',3.1);
+ line('M491 371 Q430 421 374 443 Q338 459 320 454',2.7);
+ // Hands: distinct fingertips, curved palm heels, and inner joining line.
+ line('M427 438 Q430 427 438 435 Q445 424 451 440 L458 478 Q466 498 470 526 L470 656 Q471 683 458 701 Q449 710 433 697 Q407 677 401 647 C405 609 412 573 413 536 Q413 495 422 464 Z',4.6);
+ line('M450 441 Q459 432 467 450 L480 500 Q485 518 490 545 Q497 591 515 626 L532 650 Q526 681 510 704 Q498 722 482 713 Q471 709 458 698 M461 482 Q470 507 469 546 L470 656',4.6);
+ line('M426 465 Q423 485 424 505 M438 451 Q435 475 438 506 M449 477 L454 526 M466 470 Q476 504 478 533 M482 544 Q486 578 496 600',2.4);
+ line('M426 446 Q431 441 435 448 L431 463 M440 442 Q447 437 450 450 M458 451 Q463 446 466 456',2.3);
+ // Contour of the forearms and draped sleeve, including the bent right elbow.
+ line('M532 650 Q571 654 613 667 Q686 668 729 673 Q776 680 797 701 Q819 737 809 773 Q796 815 760 824 Q709 826 658 811 Q598 795 551 764',4.8);
+ line('M403 646 Q371 647 344 665 Q269 698 219 703 Q163 725 99 743',4.8);
+ line('M96 760 Q177 735 240 728 Q320 701 384 669',2.5);
+ // Bangle stack on her right wrist, following the real diagonal orientation.
+ for(const [i,w] of [[0,4.1],[9,2.2],[18,2.9],[28,4.6],[39,2.7],[49,2.6],[58,4.1]]){
+  line('M'+(530+i)+' '+(639+i*.41)+' Q'+(539+i)+' '+(697+i*.31)+' '+(487+i)+' '+(733+i*.37),w);
+ }
+ for(let j=0;j<7;j++){let q=j/6;g.beginPath();g.arc(551-37*q,657+72*q,2.9,0,Math.PI*2);g.fill()}
+ // Left wrist jewellery and the two earrings: airy, small carved details.
+ line('M402 663 Q422 686 448 702 M396 674 Q422 699 441 712 M390 683 Q414 708 434 722',3.3);
+ function earring(x,y,r){g.lineWidth=2.4;g.beginPath();g.arc(x,y,r*.55,0,Math.PI*2);g.stroke();g.beginPath();g.moveTo(x,y+r*.5);g.quadraticCurveTo(x-r,y+r*1.7,x-r*.9,y+r*2.5);g.quadraticCurveTo(x,y+r*3,x+r*.9,y+r*2.5);g.quadraticCurveTo(x+r,y+r*1.7,x,y+r*.5);g.stroke();for(let j=-2;j<=2;j++){g.beginPath();g.arc(x+j*r*.32,y+r*2.75,1.5,0,Math.PI*2);g.fill()}}
+ earring(284,303,11);earring(509,290,8.5);
+ line('M312 379 Q307 427 324 478 Q339 525 367 555 M321 379 Q316 431 333 477 Q347 515 374 545',2.3);
+ // Saree folds (their spacing and curvature follows the reference photograph).
+ const folds=[
+ 'M99 543 Q146 610 149 678','M151 450 Q196 515 213 611','M203 457 Q254 529 276 608',
+ 'M57 811 Q83 873 76 956','M131 754 Q119 836 132 958','M214 741 Q194 830 204 956',
+ 'M280 721 Q279 823 306 959','M349 715 Q378 813 389 959','M430 751 Q458 826 472 959',
+ 'M485 768 Q540 870 559 962','M690 825 Q684 887 664 962','M746 824 Q760 897 748 962',
+ 'M806 671 Q838 721 850 809 Q860 886 862 960','M818 654 Q860 710 875 816 Q888 891 889 960'];
+ for(const d of folds)line(d,2.5);
+ // Hand-carved bandhani dots on the red pallu, not random marks over the face.
+ function diamond(x,y,r){g.lineWidth=2.1;g.beginPath();g.moveTo(x,y-r);g.quadraticCurveTo(x+1,y-r*.5,x+r,y);g.quadraticCurveTo(x+1,y+r*.6,x,y+r);g.quadraticCurveTo(x-1,y+r*.5,x-r,y);g.closePath();g.stroke()}
+ const dots=[[112,515],[158,540],[187,575],[117,605],[81,650],[160,650],[221,651],[249,578],[112,692],[65,715],[203,707],[333,594],[302,657],[260,785],[220,844],[286,872],[344,797],[362,893],[401,858],[432,938],[163,817],[115,877],[166,940],[310,942],[72,845],[535,908]];
+ for(const [x,y] of dots)diamond(x,y,4.5);
+ // Gold embroidery is translated into delicate bare-cotton paisley marks.
+ for(const [x,y,r] of [[552,459,11],[647,475,10],[744,617,10],[827,712,8],[847,766,8],[861,820,8],[872,879,8],[875,933,8]]){
+  g.lineWidth=2.2;g.beginPath();g.moveTo(x,y-r);g.bezierCurveTo(x+r*1.5,y-r*.6,x+r,y+r,x,y+r);g.bezierCurveTo(x-r,y+r,x-r*.6,y-r*.1,x,y-r);g.stroke();g.beginPath();g.arc(x,y+2,r*.28,0,Math.PI*2);g.stroke();
+ }
+ g.restore();g.globalCompositeOperation='source-over';return c
 }
 function rasterMaterial(source,pts){
  const w=source.width,h=source.height,mw=240,mh=Math.round(h/w*mw),mask=canvas(mw,mh),mg=mask.getContext('2d'),data=mg.createImageData(mw,mh),out=canvas(w,h),og=out.getContext('2d');
@@ -62,7 +114,7 @@ function jarMask(img){let c=canvas(img.width,img.height),g=c.getContext('2d');le
 export async function createCinema(mount){
  await document.fonts.ready;await document.fonts.load('100px Jaini','शक्ति').catch(()=>{});
  const [photo,jar]=await Promise.all([load('/assets/priyanka.webp'),load('/assets/kamakhya.webp')]);
- const cotton=textile(900,1000),red=textile(1000,800,true),portrait=portraitPhoto(photo),wordPowder=powder(wordMask()),yantraPowder=powder(yantraMask()),figurePowder=powder(silhouetteMask(portrait));
+ const cotton=textile(900,1000),red=textile(1000,800,true),portrait=portraitPhoto(photo),wordPowder=powder(wordMask()),yantraPowder=powder(yantraMask()),figurePowder=powder(silhouetteMask(portrait),true);
  const word=rasterMaterial(wordPowder.c,wordPowder.pts),yantra=rasterMaterial(yantraPowder.c,yantraPowder.pts),figure=rasterMaterial(figurePowder.c,figurePowder.pts),jarImage=jarMask(jar),jarMaterial=rasterMaterial(jarImage);
  const cover=canvas(1400,1100),cg=cover.getContext('2d'),litRed=canvas(red.width,red.height),lg=litRed.getContext('2d'),lightMap=canvas(144,112),lm=lightMap.getContext('2d'),lightData=lm.createImageData(144,112);
  const surface=canvas(1,1),ctx=surface.getContext('2d'),camera=new THREE.PerspectiveCamera(43,1,.05,140);mount.append(surface);
@@ -115,7 +167,7 @@ export async function createCinema(mount){
    if(reveal<1){
     const pw=mobile?8.6:15.5,ph=mobile?13.5:11.4,shift=(mobile?8.9:16.5)*reveal;
     cg.drawImage(cotton,0,0,cover.width,cover.height);
-    cg.drawImage(figure.source,cover.width*(.5-fw/pw/2-reveal*.31),cover.height*(.5-fh/ph/2),cover.width*fw/pw,cover.height*fh/ph);
+    cg.drawImage(figure.source,cover.width*(.5-fw/pw/2-shift/pw*.98),cover.height*(.5-fh/ph/2),cover.width*fw/pw,cover.height*fh/ph);
     const panel=P.figure.clone().add(V(shift,0,.18)),curl=Math.sin(Math.PI*reveal);
     function deform(p,u,v){let edge=Math.exp(-u*6);p.x+=curl*(.72*Math.sin(v*6+.5)+.27*Math.sin(v*12-1))*edge;p.y+=curl*(.25*Math.sin(u*5+v*7));p.z+=wind(u,v,t,.65+curl*1.8)+curl*edge*(.9+.65*Math.sin(v*5));return p}
     plane(cover,panel,pw,ph,{n:mobile?14:19,deform,shade:.08});

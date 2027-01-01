@@ -32,3 +32,6 @@ The client replaced the solid powder hands with an open, fine sindoor outline ba
 - [x] Threads extend and drift, turn red, break into grains at stable positions; grains arrive on the product mask from bottom up.
 - [x] Slow ambient cloth wind and continuous reversible scroll camera.
 - [~] Deterministic indexed grain routes and material masks approximate powder conservation; not a granular dynamics simulation. Fabric deformation is analytic with smooth UV lighting, not a physically simulated textile solver. Real phone and low-end GPU performance still require device testing.
+
+## V10 — detailed sindoor portrait
+High-resolution contour mask traced manually from the existing authentic portrait, with anatomy-aware namaste fingers, curved forearm, layered bangle bands, earrings, saree borders and bandhani motifs. No features are drawn on the face; real photograph is unchanged. Fine, stationary edge dust, soft vermilion shading and the same indexed particle arrival system. During the wipe the drawing is visually registered to the underlying portrait instead of sliding away prematurely.

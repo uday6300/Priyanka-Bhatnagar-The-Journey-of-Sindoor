@@ -20,3 +20,6 @@ Cotton #F7F5F0, sindoor #C3161C, mist #CFE3E5, turmeric #F2B01E, peacock #0B5966
 - [~] Responsive layouts implemented; physical phone and cross-device performance not tested.
 - [ ] New DESIGN.md exact section 4 and section 9 unavailable, so cannot claim exact compliance.
 - [ ] External GitHub repository not supplied; only the Site's managed Git source can be committed and deployed.
+
+## V6 refinement — the namaste sculpture
+The client requested that the flat sindoor portrait be replaced by a calm black-stone sculpture of an anonymous adult Indian married woman. The asset is generated artwork of an original sculpture, explicitly not a depiction of Priyanka. Warm light, folded hands, gentle closed eyes and a powder-red forehead bindi express the intended positive spiritual mood. Animated grains from the yantra arrive at the forehead; the cloth sweep then reveals the unchanged authentic Priyanka portrait. The sculpture is a depth-positioned photographic plane, not a fully modelled 3D sculpt. The rest of the homepage and its copy are unchanged.

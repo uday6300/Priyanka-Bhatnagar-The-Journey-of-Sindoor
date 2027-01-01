@@ -12,3 +12,5 @@ The 12 review positions can be opened with `?frame=0` through `?frame=11`. A scr
 
 ## Asset sources
 Portrait and Kamakhya: existing approved prototype cutouts, from https://priyanka-bhatnagar-dark.vercel.app/. The other original product photos load from that site's /images/products/ directory; external host availability required. Content from supplied priyanka.md (December 29 2026). Verify all usage rights for public launch. Jaini and Anek Devanagari via Fontsource.
+
+V6: `public/assets/namaste-stone.webp` is original generated sculpture artwork, not Priyanka. The reversible yantra-to-bindi powder pass is implemented in `src/cinema.js`, with an image-coordinate forehead anchor and a matte pigment mask. View the scene directly at `?frame=4`.

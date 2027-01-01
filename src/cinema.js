@@ -16,17 +16,23 @@ function wordMask(){let c=canvas(900,450),g=c.getContext('2d');g.fillStyle='#000
 function yantraMask(){let c=canvas(800,800),g=c.getContext('2d');g.translate(400,400);g.scale(2.35,2.35);g.strokeStyle='#000';g.fillStyle='#000';g.lineWidth=3.5;g.lineJoin='round';g.lineCap='round';let path=new Path2D('M-23,-135 H-135 V-23 H-150 V23 H-135 V135 H-23 V150 H23 V135 H135 V23 H150 V-23 H135 V-135 H23 V-150 H-23 Z');g.stroke(path);
  for(let i=0;i<8;i++){g.save();g.rotate(i*Math.PI/4);g.beginPath();g.moveTo(-26,-72);g.quadraticCurveTo(-39,-98,0,-122);g.quadraticCurveTo(39,-98,26,-72);g.stroke();g.restore()}
  g.beginPath();g.arc(0,0,77,0,2*Math.PI);g.stroke();for(let i=0;i<5;i++){let s=1-i*.16;g.beginPath();g.moveTo(-65*s,-39*s);g.lineTo(65*s,-39*s);g.lineTo(0,74*s);g.closePath();g.stroke()}g.beginPath();g.arc(0,0,3.5,0,Math.PI*2);g.fill();return c}
-function portraitMasks(photo){const w=600,h=630,real=canvas(w,h),g=real.getContext('2d');g.drawImage(photo,0,0,w,w*photo.height/photo.width);const mask=canvas(w,h),m=mask.getContext('2d');m.drawImage(real,0,0);m.globalCompositeOperation='source-in';m.fillStyle='#000';m.fillRect(0,0,w,h);m.globalCompositeOperation='destination-out';m.lineWidth=5.2;m.lineCap='round';m.lineJoin='round';m.scale(w,h);m.lineWidth=.009;
- // Negative cotton lines follow the original face, hair, garment and folded hands. No facial features.
- for(const p of ['M .30 .25 Q .27 .14 .33 .078 Q .42 .025 .50 .085 Q .56 .14 .54 .25 Q .51 .34 .43 .35 Q .33 .34 .30 .25','M .31 .04 Q .37 .01 .43 .02 M .43 .02 Q .51 .04 .55 .10','M .21 .33 Q .33 .36 .46 .50 L .55 .94','M .55 .30 L .44 .45 L .30 .38','M .43 .43 Q .46 .40 .47 .48 L .48 .60 Q .43 .62 .42 .55 L .43 .43 M .47 .48 Q .49 .38 .50 .47 L .52 .58 Q .53 .63 .48 .64','M .51 .58 Q .56 .62 .59 .67 L .76 .61 M .52 .62 L .55 .70','M .08 .68 Q .29 .70 .43 .61 M .13 .72 L .12 .94 M .26 .72 L .29 .96 M .36 .67 L .39 .97 M .74 .45 Q .83 .57 .87 .84','M .55 .72 Q .72 .70 .86 .67'])m.stroke(new Path2D(p));
- for(let i=0;i<75;i++){let x=.12+rng(i,11)*.78,y=.42+rng(i,12)*.55;if(x>.39&&x<.60&&y<.71)continue;m.beginPath();m.arc(x,y,.0035,0,Math.PI*2);m.fill()}
- return {real,mask};
+function portraitPhoto(photo){const w=600,h=630,real=canvas(w,h);real.getContext('2d').drawImage(photo,0,0,w,w*photo.height/photo.width);return real}
+function sindoorMark(){
+ const c=canvas(160,160),ctx=c.getContext('2d'),d=ctx.createImageData(160,160);
+ for(let y=0,k=0;y<160;y++)for(let x=0;x<160;x++,k+=4){
+  let xx=(x-80)/80,yy=(y-80)/80,r=Math.hypot(xx,yy),a=Math.atan2(yy,xx);
+  let edge=.66+.023*Math.sin(a*9)+.017*Math.cos(a*17)+(rng(k,1)-.5)*.045;
+  let grain=(rng(k,4)-.5)*26,alpha=r<edge?1:r<edge+.09?Math.max(0,(edge+.09-r)/.09)*.65:0;
+  if(r>edge+.025&&rng(k,13)>.26)alpha=0;
+  d.data[k]=192+grain+12*(1-r);d.data[k+1]=19+grain*.25;d.data[k+2]=25+grain*.25;d.data[k+3]=255*alpha;
+ }
+ ctx.putImageData(d,0,0);return c;
 }
 function jarMask(img){let c=canvas(img.width,img.height),g=c.getContext('2d');let p=[[.06,.05],[.15,.02],[.40,0],[.69,0],[.88,.02],[.94,.06],[.94,.31],[.98,.38],[1,.47],[.99,.84],[.93,.91],[.82,.96],[.54,.99],[.25,.96],[.08,.9],[.02,.81],[0,.48],[.02,.37],[.06,.31]];g.beginPath();p.forEach(([x,y],i)=>i?g.lineTo(x*c.width,y*c.height):g.moveTo(x*c.width,y*c.height));g.closePath();g.clip();g.drawImage(img,0,0);return c}
 export async function createCinema(mount){
  await document.fonts.ready;await document.fonts.load('100px Jaini','शक्ति').catch(()=>{});
- const [photo,jar]=await Promise.all([load('/assets/priyanka.webp'),load('/assets/kamakhya.webp')]);
- const cotton=textile(900,700),red=textile(1000,750,true),portrait=portraitMasks(photo),word=powder(wordMask()),yantra=powder(yantraMask()),figure=powder(portrait.mask),jarImage=jarMask(jar);
+ const [photo,jar,sculpture]=await Promise.all([load('/assets/priyanka.webp'),load('/assets/kamakhya.webp'),load('/assets/namaste-stone.webp')]);
+ const cotton=textile(900,700),red=textile(1000,750,true),portrait=portraitPhoto(photo),word=powder(wordMask()),yantra=powder(yantraMask()),mark=sindoorMark(),jarImage=jarMask(jar);
  const surface=canvas(1,1),ctx=surface.getContext('2d'),camera=new THREE.PerspectiveCamera(43,1,.05,140);mount.append(surface);
  const pv=V();let w=1,h=1,dpr=1,mobile=false,last=-1;
  const P={word:V(0,0,.04),yantra:V(0,-8,.04),figure:V(0,-16,.13),cloth:V(0,-25,.04),jar:V(0,-37,.1)};
@@ -43,18 +49,55 @@ export async function createCinema(mount){
  function solid(obj,pos,ww,hh,alpha=1){if(alpha<.005)return;ctx.globalAlpha=alpha;let a=project(pos),b=project(pos.clone().add(V(0,0,.075)));ctx.save();ctx.shadowColor='#60201d55';ctx.shadowBlur=8;ctx.shadowOffsetX=2;ctx.shadowOffsetY=4;plane(obj.c,pos,ww,hh);ctx.restore();if(last<.12){for(let i=1;i<5;i++)plane(obj.c,pos.clone().add(V(0,0,i*.025)),ww,hh)}ctx.globalAlpha=1}
  function pointAt(obj,center,ww,hh,i){let a=obj.pts[Math.floor(rng(i,2)*obj.pts.length)];return V(center.x+(a[0]-.5)*ww,center.y+(.5-a[1])*hh,center.z+.15)}
  function dust(from,to,pa,pb,wa,ha,wb,hb,f,opacity=1){if(opacity<=0)return;ctx.fillStyle='#b82129';ctx.globalAlpha=opacity*.88;ctx.beginPath();let N=mobile?7000:13000;for(let i=0;i<N;i++){let a=pointAt(from,pa,wa,ha,i),b=pointAt(to,pb,wb,hb,i),q=clamp(f*1.3-rng(i,14)*.3),m=q*q*(3-2*q),arc=Math.sin(m*Math.PI);a.lerp(b,m);a.x+=(rng(i,5)-.5)*1.7*arc;a.y+=(rng(i,6)-.5)*.85*arc;a.z+=.9*arc*rng(i,7);let p=project(a);if(p.z>1||p.x<0||p.x>w||p.y<0||p.y>h)continue;let r=.65+rng(i,13)*.95;ctx.rect(p.x,p.y,r,r)}ctx.fill();ctx.globalAlpha=1}
+ // Artwork anchors in normalized image coordinates: forehead midpoint, just above brow.
+ // Only the generated anonymous sculpture receives pigment. The real Priyanka photo stays unchanged.
+ const forehead={u:.497,v:.207};
+ function blessingCenter(center,ww,hh){return center.clone().add(V((forehead.u-.5)*ww,(.5-forehead.v)*hh,.065))}
+ function blessingFlow(t,target,yw){
+  if(t<.174||t>.318)return;
+  const N=mobile?2900:5800, palette=['#a71d20','#be2225','#d33630'];
+  // Same indexed yantra grain seeds continue into a slow falling, tapering stream.
+  // Timing is a pure function of scroll, so reverse scroll retraces the sediment.
+  for(let tone=0;tone<3;tone++){
+   ctx.fillStyle=palette[tone];ctx.globalAlpha=.67;ctx.beginPath();
+   for(let i=tone;i<N;i+=3){
+    let lag=rng(i,16),q=clamp((t-.174-lag*.016)/(.111+lag*.017));
+    if(q<=0||q>=1)continue;
+    let a=pointAt(yantra,P.yantra,yw,yw,i);
+    let gauss=Math.sqrt(-2*Math.log(Math.max(.0001,rng(i,31))))*Math.cos(6.283*rng(i,32));
+    let cross=Math.sqrt(-2*Math.log(Math.max(.0001,rng(i,33))))*Math.sin(6.283*rng(i,34));
+    let bend=V(target.x-1.08+gauss*.29,target.y+2.1+cross*.22,target.z+.43+rng(i,5)*.28);
+    let end=target.clone().add(V(gauss*.026,cross*.022,0));
+    let loc;
+    if(q<.49){let u=ease(0,.49,q);loc=a.lerp(bend,u);loc.z+=Math.sin(u*Math.PI)*(.4+rng(i,9)*.6)}
+    else{let u=clamp((q-.49)/.51),v=u*u*(3-2*u);loc=bend.lerp(end,v);loc.x-=Math.sin(u*Math.PI)*.25;loc.z+=Math.sin(u*Math.PI)*.15}
+    let p=project(loc);if(p.z>1||p.z< -1||p.x<0||p.x>w||p.y<0||p.y>h)continue;
+    let r=(.42+rng(i,27)*.73)*(mobile?.84:1);ctx.moveTo(p.x+r,p.y);ctx.arc(p.x,p.y,r,0,Math.PI*2);
+   }
+   ctx.fill();
+  }ctx.globalAlpha=1;
+ }
+ function settledBlessing(t,center,ww,hh){
+  let growth=ease(.244,.302,t);if(growth<.005)return;
+  const anchor=blessingCenter(center,ww,hh);
+  // Matte contiguous powder, irregular grain edge, no glow or hairline treatment.
+  const diameter=.205*Math.sqrt(growth);
+  plane(mark,anchor,diameter,diameter,{n:1});
+ }
  function draw(t){if(!Number.isFinite(t))return;last=t;sample(t);ctx.setTransform(dpr,0,0,dpr,0,0);let mist=ease(.31,.38,t);ctx.fillStyle=mist>.5?'#cfe3e5':'#f7f5f0';ctx.fillRect(0,0,w,h);
  if(t<.39){ctx.globalAlpha=1-mist*.85;plane(cotton,V(0,-7,-.3),mobile?12:24,28,{n:3});ctx.globalAlpha=1}
  let ww=mobile?3.65:6.1,wh=ww*.5,yw=mobile?3.8:4.8,fw=mobile?3.5:4.65,fh=fw*630/600;
- let f=ease(.065,.15,t),g=ease(.175,.28,t);
+ const sh=mobile?Math.min(4.65,w/h*2*12.5*Math.tan(43*Math.PI/360)*.92*sculpture.height/sculpture.width):5.05,sw=sh*sculpture.width/sculpture.height,stone=P.figure.clone().add(V(0,0,.30));
+ let f=ease(.065,.15,t);
  if(t<.155){solid(word,P.word,ww,wh,1-f);if(f>0&&f<1)dust(word,yantra,P.word,P.yantra,ww,wh,yw,yw,f,1)}
- if(t>.075&&t<.285){solid(yantra,P.yantra,yw,yw,f*(1-g));if(g>0&&g<1)dust(yantra,figure,P.yantra,P.figure,yw,yw,fw,fh,g,1)}
+ if(t>.075&&t<.285){solid(yantra,P.yantra,yw,yw,f*(1-ease(.175,.228,t)));}
  let reveal=ease(.335,.385,t), shift= (mobile?7:15)*reveal;const photoPos=P.figure.clone().add(V(0,0,-.04));
  if(t>.205&&t<.50){
-  if(reveal>0){plane(portrait.real,photoPos,fw,fh,{n:2})}
-  if(reveal<1){const panel=P.figure.clone().add(V(shift,0,.07));if(t>.245)plane(cotton,panel,mobile?8:15,10,{n:7,warp:(u,v)=>Math.sin(u*10+v*4)*.09+Math.sin(v*4)*reveal*.55});solid(figure,P.figure.clone().add(V(shift,0,.30)),fw,fh,g);
+  if(reveal>0){plane(portrait,photoPos,fw,fh,{n:2})}
+  if(reveal<1){const panel=P.figure.clone().add(V(shift,0,.07));if(t>.245)plane(cotton,panel,mobile?8:15,10,{n:7,warp:(u,v)=>Math.sin(u*10+v*4)*.09+Math.sin(v*4)*reveal*.55});const stonePos=stone.clone().add(V(shift,0,0));const base=project(stonePos.clone().add(V(0,-sh*.464,-.08))),edge=project(stonePos.clone().add(V(sw*.42,-sh*.464,-.08))),radius=Math.max(1,Math.abs(edge.x-base.x));ctx.save();ctx.translate(base.x,base.y+4);ctx.scale(1,.11);const soft=ctx.createRadialGradient(0,0,0,0,0,radius);soft.addColorStop(0,'#68544936');soft.addColorStop(.7,'#68544915');soft.addColorStop(1,'#68544900');ctx.fillStyle=soft;ctx.fillRect(-radius,-radius,radius*2,radius*2);ctx.restore();plane(sculpture,stonePos,sw,sh,{n:2});settledBlessing(t,stonePos,sw,sh);
    if(reveal>0){let x=panel.x-(mobile?8:15)/2;let pts=Array.from({length:30},(_,i)=>project(V(x,panel.y+5-i*10/29,panel.z+Math.sin(i*4/29)*reveal*.55)));ctx.lineCap='round';for(let [color,width] of [['#bc171d',14],['#ebc277',3]]){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke()}}}
  }
+ if(t>=.174&&t<=.318)blessingFlow(t,blessingCenter(stone,sw,sh),yw);
  const cw=mobile?5.9:15,ch=mobile?10.3:7.7,tight=1-ease(.57,.645,t);const knot=(i)=>({x:mobile?(i%2?1.22:-1.22):(i-2)*2.05,y:mobile?3.1-i*1.55:(i%2?-.45:.35)});
  const warp=(u,v)=>{let x=(u-.5)*cw,y=(.5-v)*ch,z=.11*Math.sin(u*16+v*8)+.07*Math.sin(v*30-u*3);for(let i=0;i<5;i++){let k=knot(i),dx=x-k.x,dy=y-k.y,r=Math.hypot(dx,dy);z+=tight*.40*Math.exp(-r*r*.94)*(1+.82*Math.cos(Math.atan2(dy,dx)*9))*Math.min(1,r*12+.35)}return z};
  if(t>.425&&t<.715){plane(red,P.cloth,cw,ch,{n:mobile?18:20,warp});

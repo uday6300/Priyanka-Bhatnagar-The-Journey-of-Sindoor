@@ -31,3 +31,8 @@ Product model is a provisional Three.js interpretation from a single product pho
 - Booking and out-of-scope desktop navigation use original site/official YouTube destinations for now. No remaining scenes implemented.
 - Price, copy and product details use supplied DESIGN.md and Facts&Voice.pdf (OCR) and live-site confirmation.
 - The final visual of the recording is the first product, not the dawn finale.
+
+## Cinematic refinement (v2)
+The same scoped story and authentic assets are retained. The live shader now has more varied granular texture, staged arcs and ordered gathering, a restrained red light bloom at the bindi, a depth-aware tilted yantra, a material-textured jar and powder/label lighting, a contact shadow on the original marble texture, and a thali add animation with count/diya feedback. Procedural stills are included for WebGL-free and reduced-motion browsers. The still artwork derives from the same editable Kali yantra or deterministic airborne sindoor geometry rather than stock imagery.
+Research looked at the published Tabasco/Hilo Studio product narrative, CONSEI/ARASS fragrance showcase, Chanel Bleu de Chanel/60fps and Intangible Matter/Stink Studios. Only broad principles (continuous spatial story, sensory material detail, cinematic pacing) were adopted; no third-party designs or assets were copied.
+A new production build was verified; live GPU and actual phone/in-app browser testing remain outstanding.

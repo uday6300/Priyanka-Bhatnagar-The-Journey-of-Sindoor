@@ -9,16 +9,18 @@ gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ignoreMobileResize:true});
 const stage=document.querySelector('#stage'),story=document.querySelector('#story'),frames=[...document.querySelectorAll('.frame')],reduce=matchMedia('(prefers-reduced-motion: reduce)'),mobile=matchMedia('(max-width:767px)').matches;
 const state={time:0},total=mobile?4.0:5.0,durations=mobile?[.8,1.1,1.1,1]:[1,1.5,1.5,1];
-let cinema,tl,lenis,raf,scrollStart=0,scrollEnd=0,stageVisible=true,started=performance.now(),lastT=-1;
+let cinema,tl,lenis,raf,scrollStart=0,scrollEnd=0,stageVisible=true,started=performance.now(),lastT=-1,activeScene=-1;
 const progress=document.querySelector('.progress i'),second=document.querySelector('.second'),heroCopy=document.querySelector('.hero-copy'),revealCopy=document.querySelector('.reveal-copy'),productCopy=document.querySelector('.product-copy');
 const clamp=x=>Math.max(0,Math.min(1,x));const smooth=(a,b,x)=>{let y=clamp((x-a)/(b-a));return y*y*(3-2*y)};
 function ui(t){
-  const scene=t<.91?0:t<2.11?1:t<3.13?2:3;
-  frames.forEach((f,i)=>{let is=scene===i;f.classList.toggle('active',is);f.inert=!is;f.setAttribute('aria-hidden',String(!is))});
+  const scene=t<.91?0:t<2.18?1:t<3.13?2:3;
+  if(activeScene!==scene){activeScene=scene;frames.forEach((f,i)=>{let is=scene===i;f.classList.toggle('active',is);f.inert=!is;f.setAttribute('aria-hidden',String(!is))});}
+  stage.style.setProperty('--reveal',String(smooth(2.48,2.74,t)*(1-smooth(2.99,3.28,t))));
+  stage.style.setProperty('--shop-light',String(smooth(3.04,3.45,t)));
   const heroAlpha=1-smooth(.63,.95,t);heroCopy.style.opacity=heroAlpha;second.style.opacity=1-smooth(.04,.38,t);
   frames[1].querySelector('.yantra-copy').style.opacity=smooth(.95,1.15,t)*(1-smooth(2.01,2.25,t));
-  revealCopy.style.opacity=smooth(2.77,2.93,t)*(1-smooth(3.03,3.20,t));
-  productCopy.style.opacity=smooth(3.55,3.78,t);
+  revealCopy.style.opacity=smooth(2.80,2.95,t)*(1-smooth(3.04,3.18,t));
+  productCopy.style.opacity=smooth(3.61,3.86,t);
   progress.style.width=(tl?.scrollTrigger?.progress??0)*100+'%';
 }
 function staticMode(){
@@ -52,14 +54,24 @@ document.querySelectorAll('.order').forEach(a=>a.href=wa(message));
 let quantity=0;try{quantity=Math.max(0,Math.min(99,parseInt(localStorage.getItem('priyanka-thali')||'0',10)||0))}catch{}
 const thali=document.querySelector('#thali'),details=document.querySelector('#details'),content=document.querySelector('#thali-content');
 function renderThali(){
-  document.querySelectorAll('.count').forEach(e=>e.textContent=quantity);
+  document.body.dataset.thaliEmpty=String(quantity===0);document.querySelectorAll('.count').forEach(e=>e.textContent=quantity);
   try{localStorage.setItem('priyanka-thali',String(quantity))}catch{}
   content.innerHTML=quantity?'<div class="item"><img src="/assets/kamakhya.webp" alt=""><div><strong>Kamakhya Sindoor</strong><p>₹11,000</p><div class="quantity"><button data-change="-1" aria-label="Decrease quantity">−</button><span>'+quantity+'</span><button data-change="1" aria-label="Increase quantity">+</button><button data-remove>Remove</button></div></div></div><div class="total"><span>Total</span><span>'+price(quantity*11000)+'</span></div><p>Delivery and payment are confirmed personally on WhatsApp.</p><a class="primary" target="_blank" rel="noopener" href="'+wa('Namaste Priyanka ji, I would like to order:\n'+quantity+' x Kamakhya Sindoor ('+price(quantity*11000)+')\nTotal: '+price(quantity*11000)+'\nPlease share payment and delivery details.\n\nName:\nDelivery address:\nPhone:')+'">Send order on WhatsApp</a>':'<p>Your thali is empty.</p><button class="text-link" data-to-shop>Shop sacred products</button>';
 }
 function openDialog(d){lenis?.stop();d.showModal()}
 document.querySelectorAll('.thali-trigger').forEach(b=>b.addEventListener('click',()=>openDialog(thali)));
 document.querySelector('#details-open').addEventListener('click',()=>openDialog(details));
-document.querySelector('#add').addEventListener('click',()=>{quantity=Math.min(99,quantity+1);renderThali();gsap.fromTo('.count',{scale:1.5},{scale:1,duration:.45,ease:'back.out(2)'});openDialog(thali)});
+document.querySelector('#add').addEventListener('click',()=>{
+  if(quantity>=99)return;
+  quantity++;renderThali();document.querySelector('#thali-status').textContent=quantity+' in your thali';
+  if(reduce.matches)return;
+  const end=document.querySelector(mobile?'.mobile-nav .thali-trigger':'.desktop-thali'),r=end.getBoundingClientRect();
+  const img=document.createElement('img');img.className='add-flight';img.src='/assets/kamakhya.webp';img.alt='';
+  const from=mobile?{x:innerWidth/2,y:innerHeight*.35}:{x:innerWidth*.27,y:innerHeight*.48};
+  document.body.append(img);
+  gsap.set(img,{left:from.x-35,top:from.y-35,scale:1.1,opacity:1});
+  gsap.to(img,{x:r.left+r.width/2-from.x,y:r.top+r.height/2-from.y,scale:.16,opacity:.25,duration:.70,ease:'power2.inOut',onComplete:()=>{img.remove();gsap.fromTo(end.querySelector('.count'),{scale:1.45},{scale:1,duration:.30,ease:'back.out(2)'})}});
+});
 content.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-change'))quantity=Math.max(0,Math.min(99,quantity+Number(b.dataset.change)));if(b.hasAttribute('data-remove'))quantity=0;if(b.hasAttribute('data-to-shop')){thali.close();jump('shop')}renderThali()});
 for(const d of [thali,details]){d.querySelector('.close').addEventListener('click',()=>d.close());d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}});d.addEventListener('close',()=>lenis?.start())}
 renderThali();
